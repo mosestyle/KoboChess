@@ -75,4 +75,5 @@ flags=(-O2 -march=armv7-a -mfpu=neon -mfloat-abi=hard)
 "$tc-g++" "${flags[@]}" -std=c++14 -pthread -DNDEBUG -Wno-psabi stockfish/src/*.cpp stockfish/src/syzygy/tbprobe.cpp -o sf-arm
 "$tc-g++" "${flags[@]}" -std=c++14 -I"$project/src" "$project/tests/core.cpp" -o core-arm
 "$tc-g++" "${flags[@]}" -std=c++14 -I"$project/src" "$project/tests/mono.cpp" -o mono-arm
+qemu-arm -L "$PWD/x-tools/$tc/$tc/sysroot" ./mono-arm
 python3 "$project/scripts/package.py"
