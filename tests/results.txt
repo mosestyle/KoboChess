@@ -17,3 +17,14 @@ ARMv7 hard-float GCC 14.4, Qt 5.15.19, QEMU cortex-a7 with Kobo 4.46.23852 libra
 Core, offscreen GUI, QPA loading, Snow replay and ARM Stockfish UCI passed.
 Simulated 1072x1448. Board 1056x1056. Squares 132x132. Exit 153x89.
 No physical reader, panel, power management or NickelMenu session tested.
+
+0.3.1, 2026-12-14, GitHub Actions Ubuntu 24.04.
+Binary commit c89d7d06e69f2e4d747cd826857d77bd66ffb499.
+Desktop run 49290425440: CTest 11/11, launcher and independent recovery passed.
+Recovery cases: GUI kill, supervisor TERM, KILL and STOP, normal exit.
+GUI checks: opaque white background, centered Refresh, position/history unchanged.
+ARM run 49290536547: fresh source build, ELF dependency closure and symbol versions,
+QEMU core/GUI/plugin/Snow/Stockfish, FAT32 preserve-save round trip all passed.
+Board 1056x1056 at 1072x1448. Clock, Refresh and Exit in header.
+Physical 0.3.0 startup confirmed by owner. Sleep/PIN conflict reported on 0.3.0.
+Physical regression of 0.3.1 remains pending after installation.

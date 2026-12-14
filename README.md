@@ -128,7 +128,7 @@ The desktop workflow also captures screenshots from the actual application.
 
 ### Current verification
 
-[The 0.3.1 desktop run](https://github.com/mosestyle/KoboChess/actions/runs/49290425440) passed all 11 CTest cases, launcher tests and the independent-recovery tests. The white background, centered refresh control and unchanged game state after refresh are checked in the GUI test.
+[The 0.3.1 desktop run](https://github.com/mosestyle/KoboChess/actions/runs/49290425440) passed all 11 CTest cases, launcher tests and the independent-recovery tests. The white background, centered refresh control and unchanged game state after refresh are checked in the GUI test. The [fresh ARM build](https://github.com/mosestyle/KoboChess/actions/runs/49290536547) also passed the firmware dependency checks, QEMU GUI and Stockfish tests, synthetic touch replay and FAT32 packaging test.
 
 ### Verification history
 
