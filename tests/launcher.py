@@ -78,6 +78,12 @@ if mode == 'run':
             if proc.poll() is None:
                 proc.terminate()
                 proc.wait(5)
+        for _ in range(150):
+            if subprocess.run(["flock", "-n", str(lock), "true"]).returncode == 0:
+                break
+            time.sleep(.02)
+        else:
+            raise AssertionError("recovery kept the lock")
         assert start("normal").wait(5) == 0
     child.chmod(0o644)
     assert start("normal").wait(5) != 0

@@ -156,7 +156,8 @@ int main(void) {
         return 2;
     }
     // An independent process restores the panel and resumes Nickel if this
-    // supervisor is killed or stops responding. It never keeps the launch lock.
+    // supervisor is killed or stops responding. Keep the launch lock until
+    // recovery finishes so a second launch cannot race with panel restoration.
     int rescue[2];
     if (pipe(rescue) < 0) return 2;
     pid_t supervisor = getpid();
@@ -167,7 +168,6 @@ int main(void) {
         signal(SIGTERM, SIG_IGN);
         signal(SIGHUP, SIG_IGN);
         signal(SIGINT, SIG_IGN);
-        close(9);
         close(pipefd[0]);
         close(pipefd[1]);
         close(rescue[1]);
