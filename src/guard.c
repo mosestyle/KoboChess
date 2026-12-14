@@ -108,7 +108,12 @@ static int restore(void) {
     free(snapshot);
     return rc;
 }
-static int panel_refresh(void) { return fbink_refresh(fb, 0, 0, 0, 0, &config); }
+static int panel_refresh(void) {
+    // Refresh the current Qt framebuffer without replacing any pixels.
+    int rc = fbink_refresh(fb, 0, 0, 0, 0, &config);
+    fprintf(stderr, "Explicit full-panel GC16 refresh returned %d\n", rc);
+    return rc;
+}
 #define TIMEOUT_MS 30000
 #define RESCUE_TIMEOUT_MS 45000
 #else
@@ -126,7 +131,7 @@ static volatile sig_atomic_t stopping;
 static void stop(int sig) { stopping = sig; }
 
 int main(void) {
-    fputs("KoboChess 0.3.3: Qt owns display updates; no black-white clearing cycle\n", stderr);
+    fputs("KoboChess 0.3.4: explicit startup/manual GC16 refresh; fast moves unchanged\n", stderr);
     signal(SIGPIPE, SIG_IGN);
     if (find_owner(0, "KOBOCHESS_NICKEL_PID", "nickel") < 0 ||
         find_owner(1, "KOBOCHESS_SICKEL_PID", "sickel") < 0) return 2;

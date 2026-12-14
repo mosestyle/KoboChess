@@ -8,7 +8,7 @@ Play against Stockfish or another person on a large chessboard with compact cont
 
 [Release candidates](https://github.com/mosestyle/KoboChess/releases) | [Report a problem](https://github.com/mosestyle/KoboChess/issues) | [Build workflow](.github/workflows/arm.yml)
 
-> **Display diagnostics are in progress.** The owner reports that ghosting persists in 0.3.3 and that the blank-book comparison did not help. Version 0.3.4 adds an optional one-shot read-only framebuffer capture. The chess executable and existing fast display plugin are unchanged.
+> **Display diagnostics are in progress.** The owner reports that ghosting persists in 0.3.3 and that the blank-book comparison did not help. The physical framebuffer capture is clean and fully opaque. Version 0.3.4 now explicitly requests a full-panel GC16 refresh at startup and after manual Refresh. The fast display plugin is unchanged. Physical verification is pending.
 
 ## Screenshots
 
@@ -39,7 +39,7 @@ Actual application captures from the offscreen Qt test environment at 1072 x 144
 - A large board with two compact control rows.
 - Bundled ARM application, Qt runtime, fonts and engine for offline play.
 
-**Refresh** repaints the complete current position through the Kobo Qt platform plugin. A full-screen repaint uses one GC16 flashing update. The separate black-white clearing cycle has been removed. The game, selection and move history are preserved.
+**Refresh** repaints the complete current position through the Kobo Qt platform plugin. After Qt flushes its repaint, the supervisor explicitly requests a full-panel GC16 flashing update without changing pixels. The separate black-white clearing cycle has been removed. The game, selection and move history are preserved.
 
 ## Compatibility
 
@@ -112,7 +112,7 @@ Fivefold repetition and 75 moves produce automatic draws. Threefold repetition a
 
 ## Display policy
 
-The existing fast partial-update modes are preserved for moves, taps and small UI changes. GC16 flashing is requested only by the existing full-screen update path, including the manual Refresh action. Light squares are RGB 255/255/255. Qt owns all in-game drawing and refresh requests. The supervisor only restores the saved Nickel image after the application has exited.
+The existing fast partial-update modes are preserved for moves, taps and small UI changes. GC16 flashing is requested only by the existing full-screen update path, including the manual Refresh action. Light squares are RGB 255/255/255. Qt owns all drawing. The supervisor additionally requests an explicit GC16 refresh at startup and on manual Refresh, without replacing pixels. It only restores the saved Nickel image after the application has exited.
 
 This policy replaces the 0.3.2 black-white clearing cycle after the owner reported that it worsened ghosting. There is no new wait or slower waveform forced on ordinary moves and taps. E-Ink appearance requires a physical test and cannot be established from offscreen screenshots. See [FBInk waveform documentation](https://github.com/NiLuJe/FBInk/blob/master/fbink.h).
 
