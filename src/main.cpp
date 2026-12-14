@@ -672,7 +672,8 @@ class Window : public QWidget {
     bool smokeTest() {
         auto r = board->rectBoard();
         qInfo() << "Window" << size() << "board" << r << "touch" << exitBtn->size();
-        if (size() != QSize(1072, 1448) || r.width() < 1040 || r.width() != r.height() ||
+        if (grab().toImage().pixelColor(0, 0) != QColor(Qt::white) ||
+            size() != QSize(1072, 1448) || r.width() < 1040 || r.width() != r.height() ||
             board->squareAt(7, 7) != 119 || board->squareAt(0, 0) != 0 ||
             board->grab().toImage().pixelColor(r.right() - 13, r.bottom() - 20).lightness() < 200 ||
             exitBtn->height() < 80 || !rect().contains(settingsBtn->geometry()))
@@ -814,6 +815,10 @@ class Window : public QWidget {
                    uci(resumed.game.moves.back()) == "e7e5";
         }
         return !busy && (engineState == 1) == expectStockfish && game.moves.size() == 2 && !saveFailed;
+    }
+    void paintEvent(QPaintEvent *) override {
+        QPainter painter(this);
+        painter.fillRect(rect(), Qt::white);
     }
     void resizeEvent(QResizeEvent *) override {
         QFont f = font();

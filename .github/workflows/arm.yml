@@ -17,6 +17,10 @@ jobs:
           cmake -S . -B build/desktop -DCMAKE_BUILD_TYPE=Release
           cmake --build build/desktop -j2
           ctest --test-dir build/desktop --output-on-failure
+      - uses: actions/cache@v4
+        with:
+          path: build/arm
+          key: kobo-qt51519-gcc144-input-v1-${{ runner.os }}
       - name: Cross-compile and verify against firmware
         run: bash scripts/arm.sh
       - uses: actions/upload-artifact@v4
