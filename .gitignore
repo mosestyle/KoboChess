@@ -1,0 +1,9 @@
+build/
+CMakeFiles/
+CMakeCache.txt
+*.o
+*.user
+game.json
+game.json.bak-*
+__pycache__/
+launch.log

@@ -1,1 +1,151 @@
 # KoboChess
+
+**Offline chess for Kobo Clara BW, launched directly from NickelMenu.**
+
+Play against Stockfish or another person on a large chessboard with compact controls, automatic saving and English or Swedish text.
+
+[Releases](https://github.com/mosestyle/KoboChess/releases) | [Report a problem](https://github.com/mosestyle/KoboChess/issues) | [Build workflow](.github/workflows/arm.yml)
+
+> Version 0.3.1 is an experimental update. The previous build starts on a physical Clara BW with firmware 4.46.23852. This update addresses sleep and display conflicts reported during play. The release remains a draft pending the owner's license decision and hardware verification.
+
+## Screenshots
+
+Actual application captures from the offscreen Qt test environment at 1072 x 1448. E-Ink refresh behavior must be assessed on the reader.
+
+<p align="center">
+  <img src="docs/screenshots/board.png" width="360" alt="Opening position and compact controls">
+  <img src="docs/screenshots/gameplay.png" width="360" alt="Game in progress with legal move highlights">
+</p>
+
+<details>
+<summary>Settings</summary>
+
+![Settings dialog](docs/screenshots/settings.png)
+
+</details>
+
+## Features
+
+- Stockfish 11 through UCI, nine difficulty settings and a local fallback engine.
+- Computer and two-player modes, White, Black or random side selection.
+- Undo, redo, hints, board rotation and optional legal move highlights.
+- Castling, en passant, four promotion choices, checkmate, stalemate and draw handling.
+- Automatic saving and recovery, English and Swedish interfaces.
+- A clock at the upper left and a **Refresh** button at the upper center.
+- A large board with two compact control rows.
+- Bundled ARM application, Qt runtime, fonts and engine for offline play.
+
+**Refresh** redraws the current position and requests a full flashing E-Ink update. It preserves the game and move history.
+
+## Compatibility
+
+| Component | Current target |
+| --- | --- |
+| Reader | Kobo Clara BW N365, FBInk device ID 391 |
+| Reference firmware | 4.46.23852 |
+| Application | C++14, Qt Widgets 5.15.19 |
+| CPU and ABI | ARMv7-A, NEON, hard-float |
+| Launcher | Existing NickelMenu installation |
+| Engine | Stockfish 11, one thread, 8 MiB hash |
+
+Firmware versions are logged instead of rejected solely by version number. Only the reference firmware has been checked against the runtime dependencies. Other firmware versions and reader variants have not been verified. The supervisor still checks the model, geometry, pixel layout and orientation.
+
+KOReader is optional and is not required by the application.
+
+## Install
+
+1. Back up your reader and any existing `.adds/kobochess/game.json`. Check that NickelMenu works.
+2. Download the complete installation ZIP and its SHA-256 file from the release when it becomes available.
+3. Extract the ZIP on your computer. Enable hidden-file visibility to see `.adds`.
+4. Connect the reader by USB. Copy only `.adds/kobochess/` and `.adds/nm/kobochess` to the corresponding locations at the reader's root. Keep existing menu files.
+5. Safely eject and disconnect USB. Open **KoboChess** from NickelMenu. Fully restart the reader if an updated launcher appears to be ignored.
+
+The reader normally displays **Connected and charging** while USB storage is exposed. Disconnect USB before playing. Installation takes about 20 MB on the reader. Keep the source archives and license notices on your computer.
+
+Check the downloaded archive against its supplied checksum.
+
+```powershell
+Get-FileHash .\KoboChess-v0.3.1-KoboClaraBW.zip -Algorithm SHA256
+```
+
+On Linux, use the supplied checksum file. After extraction, the contents can also be verified.
+
+```sh
+sha256sum -c KoboChess-v0.3.1-KoboClaraBW.zip.sha256
+# From the extracted directory
+sha256sum -c SHA256SUMS
+```
+
+## Play and exit
+
+Tap a piece and its destination. **New game** opens opponent, side and difficulty options. **Settings > Language > Svenska** switches to Swedish.
+
+Use **Exit / Avsluta** at the upper right before putting the reader to sleep, closing its cover or connecting USB. On the tested firmware, Nickel owns the physical power and cover inputs, so these controls cannot be relied on while playing.
+
+The 0.3.1 supervisor pauses Nickel and its watchdog during play. This prevents Nickel from displaying its home screen or PIN dialog over the game and from treating intercepted chess taps as inactivity. A separate recovery process restores the saved panel image and resumes Nickel if the supervisor crashes or stops responding. The application also returns to Nickel after five minutes without input. Active play resets that timer.
+
+This behavior requires a physical regression test, including PIN unlock after exit, repeated starts and exits, a game longer than five minutes and recovery after a crash. A normal reader restart remains the recovery path if Nickel does not respond.
+
+Stockfish has bounded thinking times and no pondering. Difficulty settings are not calibrated to Elo ratings. An engine timeout, illegal reply or startup failure activates the internal engine.
+
+Fivefold repetition and 75 moves produce automatic draws. Threefold repetition and 50 moves can be claimed in the current position. Claims based on a planned next move are not implemented. Insufficient-material detection covers the basic cases. Redo history is limited to the current session.
+
+## Update, remove or troubleshoot
+
+**Update** with the application closed. Save a copy of `game.json`, replace application files and restore the save. Packages never contain a player's save file.
+
+**Remove** with the application closed. Back up your save, then delete only `.adds/kobochess/` and `.adds/nm/kobochess`.
+
+**If startup fails**, reconnect USB and read `.adds/kobochess/launch.log`. Include the log, exact reader model and full firmware version when reporting a problem.
+
+**If the application hangs**, allow about 45 seconds for independent recovery. Keep a working restart method for initial testing. If both supervisor and recovery process are forcibly terminated together, a reader restart may be needed.
+
+## Build and test
+
+Use Linux x86-64, such as Ubuntu 24.04. Prerequisites are listed in the [ARM workflow](.github/workflows/arm.yml). Initial dependency downloads require network access.
+
+```sh
+cmake -S . -B build/core -DCORE_ONLY=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build/core
+ctest --test-dir build/core --output-on-failure
+
+cmake -S . -B build/desktop -DCMAKE_BUILD_TYPE=Release
+cmake --build build/desktop -j2
+ctest --test-dir build/desktop --output-on-failure
+python3 tests/launcher.py
+python3 tests/supervisor.py
+
+bash scripts/arm.sh
+```
+
+Run `build/desktop/kobochess --windowed` for desktop use. `KOBOCHESS_DATA` selects a writable data directory. `KOBOCHESS_ENGINE` selects the engine executable.
+
+The ARM build pins the toolchain and dependency revisions, builds Qt and its Kobo platform plugin together, then verifies ELF attributes, dependencies and symbol versions against reference firmware. QEMU exercises the core, GUI, plugin loading, synthetic touch and ARM Stockfish. A FAT32 round-trip checks installation layout and preservation of an existing save and menu configuration. Packages are written to `build/dist/`.
+
+The desktop workflow also captures screenshots from the actual application.
+
+### Verification history
+
+The original 0.3.0 build passed the Linux core suite (1/1), desktop and engine tests (11/11), launcher simulation, ARM dependency checks, QEMU tests and FAT32 packaging checks. The owner confirmed startup on a physical Clara BW after the button-grab correction.
+
+Version 0.3.1 replaces that instruction-level hotfix with a source build. Its tests include independent recovery after supervisor termination, forced termination and suspension, plus a check that **Refresh** preserves the position and move history. See the workflow runs and release notes for the results of the current commit. Physical regression testing remains pending.
+
+## Dependencies and licensing
+
+KoboChess's own license is awaiting the project owner's decision. No additional permission to redistribute that code is granted here. The release remains a draft until that decision is made.
+
+The installation archive includes notices and corresponding source for bundled dependencies.
+
+| Dependency | Upstream |
+| --- | --- |
+| Stockfish 11 | [official-stockfish/Stockfish](https://github.com/official-stockfish/Stockfish/tree/sf_11) |
+| QtBase 5.15.19 KDE | [QtBase](https://invent.kde.org/qt/qt/qtbase) |
+| Kobo Qt build recipe | [Rain92/kobo-qt-setup-scripts](https://github.com/Rain92/kobo-qt-setup-scripts) |
+| Kobo platform plugin | [Rain92/qt6-kobo-platform-plugin](https://github.com/Rain92/qt6-kobo-platform-plugin) |
+| FBInk | [NiLuJe/FBInk](https://github.com/NiLuJe/FBInk) |
+| ARM toolchain | [KOReader/koxtoolchain](https://github.com/koreader/koxtoolchain) |
+| Menu launcher | [NickelMenu](https://github.com/pgaskin/NickelMenu) |
+
+Stockfish, Kobo QPA and FBInk carry GPLv3 licenses. Qt libraries are dynamically linked and can be replaced with compatible builds. GCC runtime libraries, libi2c and DejaVu fonts retain their respective license terms. See `licenses/` in the archive for the complete notices.
+
+KoboChess is an independent project with no affiliation with Rakuten Kobo.

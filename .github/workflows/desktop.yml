@@ -1,0 +1,24 @@
+name: Desktop build and tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y qtbase5-dev cmake g++ stockfish
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2
+      - run: ctest --test-dir build --output-on-failure
+      - run: python3 tests/launcher.py
+      - run: python3 tests/supervisor.py
+      - name: Capture application screenshots
+        run: |
+          mkdir -p build/screenshots
+          cd build/screenshots
+          QT_QPA_PLATFORM=offscreen KOBOCHESS_ENGINE=/usr/games/stockfish ../kobochess --smoke-test --capture-gallery
+      - uses: actions/upload-artifact@v4
+        with:
+          name: application-screenshots
+          path: build/screenshots/*.png
+          if-no-files-found: error

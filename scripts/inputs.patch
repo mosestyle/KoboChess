@@ -1,0 +1,58 @@
+--- a/src/kobotouchhandler.cpp
++++ b/src/kobotouchhandler.cpp
+@@ -187,10 +187,9 @@
+ {
+     applyCapabilities(queryCapabilities(m_fd));
+ 
+-    if (ioctl(m_fd, EVIOCGRAB, (void *)1) == 0)
+-        ioctl(m_fd, EVIOCGRAB, (void *)0);
+-    else
+-        qWarning("kobotouch: %s is grabbed by another process, no events will be read.", qPrintable(m_devicePath));
++    // Keep the grab until close, so Nickel cannot consume chess taps.
++    if (fcntl(m_fd, F_SETFD, FD_CLOEXEC) < 0 || ioctl(m_fd, EVIOCGRAB, (void *)1) != 0)
++        qFatal("KoboChess: cannot grab %s", qPrintable(m_devicePath));
+ }
+ 
+ void KoboTouchHandler::applyCapabilities(const KoboTouchCapabilities &caps)
+@@ -349,7 +348,7 @@
+             {
+                 qWarning("kobotouch: Could not read from %s: %s", qPrintable(m_devicePath), strerror(errno));
+                 if (errno == ENODEV)
+-                    m_notifier->setEnabled(false);
++                    qFatal("KoboChess: touch device removed");
+             }
+             return;
+         }
+--- a/src/koboinputmanager.cpp
++++ b/src/koboinputmanager.cpp
+@@ -147,6 +147,8 @@
+             delete handler;
+     }
+ 
++    if (m_touchHandlers.isEmpty() || m_keyHandlers.isEmpty())
++        qFatal("KoboChess: no usable touchscreen or key device");
+     updateDeviceCount();
+ }
+ 
+--- a/src/kobokeyhandler.cpp
++++ b/src/kobokeyhandler.cpp
+@@ -36,6 +36,8 @@
+     // Keep Nickel (or anything else still running) from also reacting to the buttons
+     if (grab)
+         this->grab(true);
++    if (fcntl(m_fd, F_SETFD, FD_CLOEXEC) < 0)
++        qFatal("KoboChess: cannot grab %s", qPrintable(devicePath));
+ 
+     m_notifier = new QSocketNotifier(m_fd, QSocketNotifier::Read, this);
+     connect(m_notifier, &QSocketNotifier::activated, this, &KoboKeyHandler::readKeyEvents);
+--- a/src/koboplatformintegration.cpp
++++ b/src/koboplatformintegration.cpp
+@@ -81,7 +81,7 @@
+     if (m_primaryScreen->initialize())
+         QWindowSystemInterface::handleScreenAdded(m_primaryScreen);
+     else
+-        qWarning("kobofb: Failed to initialize screen");
++        qFatal("kobofb: Failed to initialize screen");
+ 
+     m_inputContext = QPlatformInputContextFactory::create();
+ 

@@ -1,0 +1,19 @@
+PASS starting-position perft 1-4
+PASS checkmate, undo and redo
+PASS en passant
+PASS castling
+PASS four promotions
+PASS repetition
+PASS stalemate and insufficient material
+PASS move-count draw rules
+PASS FEN and 9 engine levels
+
+v0.3.0 experimental, 2026-12-14, Ubuntu 24.04 x86-64 in QEMU/WHPX.
+GCC 13.3, Qt 5.15.13, CMake Release. CORE_ONLY 1/1. Desktop 11/11.
+Stockfish 11 built from sf_11. Fake UCI covers malformed replies, timeout,
+crash, interrupted search, parent death and automatic resume.
+Linux launcher simulation passed including duplicate start, hung GUI and signals.
+ARMv7 hard-float GCC 14.4, Qt 5.15.19, QEMU cortex-a7 with Kobo 4.46.23852 libraries.
+Core, offscreen GUI, QPA loading, Snow replay and ARM Stockfish UCI passed.
+Simulated 1072x1448. Board 1056x1056. Squares 132x132. Exit 153x89.
+No physical reader, panel, power management or NickelMenu session tested.

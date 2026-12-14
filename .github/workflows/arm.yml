@@ -1,0 +1,27 @@
+name: Kobo Clara BW test package
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  arm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config git curl file zstd bison flex gperf perl qtbase5-dev qemu-user fonts-dejavu-core python3-pyelftools unzip stockfish mtools
+      - name: Desktop tests
+        run: |
+          cmake -S . -B build/desktop -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/desktop -j2
+          ctest --test-dir build/desktop --output-on-failure
+      - name: Cross-compile and verify against firmware
+        run: bash scripts/arm.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KoboChess-v0.3.1-ClaraBW-experimental
+          path: build/dist/KoboChess-v0.3.1-KoboClaraBW.zip*
+          if-no-files-found: error
+          compression-level: 0
