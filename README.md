@@ -118,7 +118,7 @@ This policy replaces the 0.3.2 black-white clearing cycle after the owner report
 
 ## Temporary display diagnostics
 
-The blank-book comparison did not improve the reported ghosting and has been removed. The next diagnostic step reads the visible framebuffer without writing pixels or changing update modes. Create `.adds/kobochess/diagnostics.enable` to arm a one-shot capture. Start the game, leave it visible for at least 10 seconds, then Exit and reconnect USB. The helper writes `diagnostic-frame.ppm` and `diagnostic-frame.json`, then removes the marker after success. It reads `/dev/fb0` with read-only open and mmap, handles channel layout, row stride and pan offsets, and never writes pixels or changes display modes. The helper runs once in a separate process after eight seconds. Normal move-update waveforms are unchanged. Captures stay on the reader and are not uploaded automatically.
+The blank-book comparison did not improve the reported ghosting and has been removed. The next diagnostic step reads the visible framebuffer without writing pixels or changing update modes. Create `.adds/kobochess/diagnostics.enable` to arm a one-shot capture. Start the game, leave it visible for at least 20 seconds, then Exit and reconnect USB. The helper writes `diagnostic-frame.ppm`, `diagnostic-frame.raw` and `diagnostic-frame.json`, then removes the marker after success. It reads `/dev/fb0` with read-only open and mmap, handles channel layout, row stride and pan offsets, and never writes pixels or changes display modes. The helper runs once in a separate process after eight seconds. Normal move-update waveforms are unchanged. Captures stay on the reader and are not uploaded automatically.
 
 ## Build and test
 
@@ -146,7 +146,7 @@ The desktop workflow also captures screenshots from the actual application.
 
 ### Current verification
 
-[The 0.3.3 desktop run](https://github.com/mosestyle/KoboChess/actions/runs/49309938083) passed all 11 CTest cases, launcher tests and independent recovery tests. The [ARM build](https://github.com/mosestyle/KoboChess/actions/runs/49309946133) passed source compilation, firmware dependency verification, QEMU GUI/Stockfish/touch tests and FAT32 packaging checks. The upstream fast waveform policy is retained; the separate supervisor clearing cycle is removed. Physical display quality still requires verification on the reader.
+[The 0.3.4 desktop run](https://github.com/mosestyle/KoboChess/actions/runs/49318974493) passed all 11 CTest cases, launcher/recovery tests and the framebuffer capture tests. The [ARM workflow](https://github.com/mosestyle/KoboChess/actions/runs/49318974020) passed compilation, dependency checks, QEMU GUI/Stockfish/touch tests, a self-test of the actual ARM capture binary and FAT32 packaging checks. The capture tests cover channel order, padded rows, pan offsets, raw bytes and invalid bounds. These results validate the diagnostic tool; they do not establish that physical ghosting has been fixed.
 
 ### Verification history
 

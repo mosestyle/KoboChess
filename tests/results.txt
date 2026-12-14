@@ -56,3 +56,10 @@ Desktop run 49309938083: 11/11 CTest, launcher and recovery tests passed.
 ARM run 49309946133: build, dependency closure, QEMU and FAT32 checks passed.
 Manual full repaint uses Qt's existing fullscreen refresh path only.
 Physical ghosting verification remains pending.
+
+0.3.4 diagnostic candidate, source fdd9c4034e70f9b8367c042fa6bca32dd74fe937.
+Desktop run 49318974493: CTest 11/11, launcher, recovery and display-dump tests passed.
+ARM run 49318974020: actual ARM display-dump self-test, core/GUI/engine/touch,
+dependency and FAT32 checks passed. Native capture is opt-in and read-only.
+The chess executable, engine, supervisor and QPA on the reader remain unchanged.
+White-page test removed at the owner's request. Ghosting still unresolved.

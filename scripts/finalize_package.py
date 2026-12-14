@@ -11,7 +11,7 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 source, output = map(Path, sys.argv[1:3])
 repo = root / 'build/publish'
-build_commit = 'c969eef'
+build_commit = 'fdd9c40'
 # Documentation may advance after a build. Executable source must match it.
 subprocess.run(['git', '-C', str(repo), 'diff', '--exit-code', build_commit, 'HEAD', '--',
                 'src', 'install', 'tests/launcher.py', 'tests/supervisor.py',
@@ -49,15 +49,15 @@ with tarfile.open(fileobj=buffer, mode='w:gz') as archive:
         archive.addfile(entry, io.BytesIO(data))
 contents['project-update.tar.gz'] = buffer.getvalue()
 contents['BUILD.json'] = json.dumps({
-    'version': '0.3.3',
+    'version': '0.3.4',
     'binary_commit': subprocess.check_output(['git', '-C', str(repo), 'rev-parse', build_commit]).decode().strip(),
     'documentation_commit': subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD']).decode().strip(),
-    'arm_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49309946133',
-    'desktop_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49309938083',
+    'arm_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49318974020',
+    'desktop_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49318974493',
     'sources': 'sources.tar.gz contains the sources used for the ARM build and bundled dependencies. '
                'project-update.tar.gz adds current project documentation and screenshots.',
-    'hardware_regression': 'Pending physical verification of 0.3.3 display quality. The owner '
-                           'reported worse ghosting with the 0.3.2 clearing cycle. Fast partial refresh modes are preserved.',
+    'hardware_regression': 'Ghosting persists on 0.3.3. This build adds an opt-in read-only capture '
+                           'for diagnosis. It is not a confirmed display fix.',
     'license': 'GPL-3.0-or-later for KoboChess. Dependencies retain their own terms.'
 }, indent=2).encode() + b'\n'
 contents['SHA256SUMS'] = ''.join(hashlib.sha256(data).hexdigest() + '  ' + name + '\n'
