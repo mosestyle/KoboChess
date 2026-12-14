@@ -35,6 +35,9 @@ contents['licenses/KoboChess-NOTICE.txt'] = (
     'Bundled third-party components retain their own license terms and notices.\n').encode()
 for path in (repo/'docs/screenshots').glob('*.png'):
     contents[path.relative_to(repo).as_posix()] = path.read_bytes()
+for path in (repo/'extras').glob('*'):
+    if path.is_file():
+        contents[path.relative_to(repo).as_posix()] = path.read_bytes()
 files = subprocess.check_output(['git', '-C', str(repo), 'ls-files', '-z']).decode().split('\0')
 buffer = io.BytesIO()
 with tarfile.open(fileobj=buffer, mode='w:gz') as archive:

@@ -116,6 +116,14 @@ The existing fast partial-update modes are preserved for moves, taps and small U
 
 This policy replaces the 0.3.2 black-white clearing cycle after the owner reported that it worsened ghosting. There is no new wait or slower waveform forced on ordinary moves and taps. E-Ink appearance requires a physical test and cannot be established from offscreen screenshots. See [FBInk waveform documentation](https://github.com/NiLuJe/FBInk/blob/master/fbink.h).
 
+## Optional white-page comparison
+
+The optional `extras/KoboChess-White-Page.epub` contains a single blank white page. Copy it to the reader's root and copy `extras/nickelmenu-white-page-test` to `.adds/nm/kobochess-white-page-test`. Safely eject and let Nickel import the book.
+
+Open **KoboChess - White Page** in My Books. From the reader's overflow menu choose **KoboChess (white page test)**. Nickel paints its normal white reading page first, then the native chess application takes over. The normal main-menu launch remains available.
+
+This is a diagnostic comparison for ghosting, not a requirement for installation or play. It does not change move-update waveforms. The EPUB ZIP structure and XML are checked locally; actual import, page appearance and its effect on ghosting need a physical reader test. To remove the optional menu entry, delete only `.adds/nm/kobochess-white-page-test`.
+
 ## Build and test
 
 Use Linux x86-64, such as Ubuntu 24.04. Prerequisites are listed in the [ARM workflow](.github/workflows/arm.yml). Initial dependency downloads require network access.
