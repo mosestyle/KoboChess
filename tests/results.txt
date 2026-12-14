@@ -41,3 +41,10 @@ ARM run 49301142425: source build, ELF dependency closure, QEMU core/GUI/plugin/
 Snow/Stockfish and FAT32 preservation checks passed.
 Removed inactivity exit. Open game stays awake without input.
 Physical black-white clearing and frontlight adjustment require reader testing.
+
+0.3.3, source commit b638676440ec1bc73f7e77c0c0d1b29805469bde.
+Desktop run 49308735649: 11/11 CTest, launcher and recovery tests passed.
+ARM run 49308745562: build, dependency closure, QEMU and FAT32 checks passed.
+MTK partial/small updates now use GC16. White squares are RGB 255/255/255.
+Removed all in-game supervisor framebuffer writes and the black-white cycle.
+Physical ghosting and refresh appearance remain unverified for this candidate.
