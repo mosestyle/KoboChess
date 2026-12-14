@@ -8,7 +8,7 @@ Play against Stockfish or another person on a large chessboard with compact cont
 
 [Release candidates](https://github.com/mosestyle/KoboChess/releases) | [Report a problem](https://github.com/mosestyle/KoboChess/issues) | [Build workflow](.github/workflows/arm.yml)
 
-> **Display diagnostics are in progress.** The owner reports that ghosting persists in 0.3.3 and that the blank-book comparison did not help. The physical framebuffer capture is clean and fully opaque. Version 0.3.4 now explicitly requests a full-panel GC16 refresh at startup and after manual Refresh. The fast display plugin is unchanged. Physical verification is pending.
+> **Experimental monochrome display backend.** The owner confirmed that explicit full-panel GC16 updates in 0.3.4 did not remove the afterimages. The captured framebuffer was clean and opaque. Version 0.3.5 changes the actual framebuffer output to black and white, representing gray with a fine ordered pattern, and uses the controller's DU mode. This is a separate display strategy, not another clearing sequence. Physical appearance and latency still require verification.
 
 ## Screenshots
 
@@ -39,7 +39,7 @@ Actual application captures from the offscreen Qt test environment at 1072 x 144
 - A large board with two compact control rows.
 - Bundled ARM application, Qt runtime, fonts and engine for offline play.
 
-**Refresh** repaints the complete current position through the Kobo Qt platform plugin. After Qt flushes its repaint, the supervisor explicitly requests a full-panel GC16 flashing update without changing pixels. The separate black-white clearing cycle has been removed. The game, selection and move history are preserved.
+**Refresh** redraws the current board using the monochrome display backend. It does not restart the game or run a timed black-white clearing cycle. The game, selection and move history are preserved.
 
 ## Compatibility
 
@@ -69,13 +69,13 @@ The reader normally displays **Connected and charging** while USB storage is exp
 Check the downloaded archive against its supplied checksum.
 
 ```powershell
-Get-FileHash .\KoboChess-v0.3.4-KoboClaraBW.zip -Algorithm SHA256
+Get-FileHash .\KoboChess-v0.3.5-KoboClaraBW.zip -Algorithm SHA256
 ```
 
 On Linux, use the supplied checksum file. After extraction, the contents can also be verified.
 
 ```sh
-sha256sum -c KoboChess-v0.3.4-KoboClaraBW.zip.sha256
+sha256sum -c KoboChess-v0.3.5-KoboClaraBW.zip.sha256
 # From the extracted directory
 sha256sum -c SHA256SUMS
 ```
@@ -112,9 +112,11 @@ Fivefold repetition and 75 moves produce automatic draws. Threefold repetition a
 
 ## Display policy
 
-The existing fast partial-update modes are preserved for moves, taps and small UI changes. GC16 flashing is requested only by the existing full-screen update path, including the manual Refresh action. Light squares are RGB 255/255/255. Qt owns all drawing. The supervisor additionally requests an explicit GC16 refresh at startup and on manual Refresh, without replacing pixels. It only restores the saved Nickel image after the application has exited.
+On Clara BW, the Qt platform plugin converts every damaged region to opaque black/white pixels before submitting it to the controller. A screen-anchored 4 x 4 ordered pattern represents gray squares and antialiasing. Repainting separate regions gives the same pattern as repainting the full screen. The RGBA framebuffer remains 32 bpp, as required by the device; its pixel values are bitonal.
 
-This policy replaces the 0.3.2 black-white clearing cycle after the owner reported that it worsened ghosting. There is no new wait or slower waveform forced on ordinary moves and taps. E-Ink appearance requires a physical test and cannot be established from offscreen screenshots. See [FBInk waveform documentation](https://github.com/NiLuJe/FBInk/blob/master/fbink.h).
+Every chess update uses DU, which supports transitions from any previous shade to black or white. This avoids REAGL with a PARTIAL update flag in the old plugin, a combination contrary to the MTK pairing documented by [FBInk](https://github.com/NiLuJe/FBInk/blob/master/fbink.h). It also avoids gray output that DU cannot update. There are no artificial delays, full-completion waits or slow GC16 updates added to moves. Actual responsiveness and panel clearing require a physical test. Fine patterning may look different from smooth gray.
+
+The chess rules, UI layout, offline Stockfish, touch and independent Nickel recovery remain in place. KOReader is not required. Earlier unsuccessful white-page and black-white clearing experiments are removed.
 
 ## Temporary display diagnostics
 

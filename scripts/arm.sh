@@ -54,6 +54,9 @@ file fw/usr/local/Kobo/nickel
 qemu-arm -L sys fw/bin/busybox --list | grep -Ex 'flock|pidof|cut' | sort | diff - <(printf 'cut\nflock\npidof\n')
 git -C qpa apply --reverse --check "$project/scripts/inputs.patch" 2>/dev/null ||
     git -C qpa apply "$project/scripts/inputs.patch"
+git -C qpa apply --reverse --check "$project/scripts/monochrome.patch" 2>/dev/null ||
+    git -C qpa apply "$project/scripts/monochrome.patch"
+cp "$project/src/mono_display.h" qpa/src/kobochessmono.h
 python3 "$project/tests/launcher.py"
 python3 "$project/tests/supervisor.py"
 python3 "$project/tests/display-dump.py"
@@ -71,4 +74,6 @@ flags=(-O2 -march=armv7-a -mfpu=neon -mfloat-abi=hard)
 # Stockfish 11's armv7 Makefile can select softfp. Use the same hard-float compiler explicitly.
 "$tc-g++" "${flags[@]}" -std=c++14 -pthread -DNDEBUG -Wno-psabi stockfish/src/*.cpp stockfish/src/syzygy/tbprobe.cpp -o sf-arm
 "$tc-g++" "${flags[@]}" -std=c++14 -I"$project/src" "$project/tests/core.cpp" -o core-arm
+"$tc-g++" "${flags[@]}" -std=c++14 -I"$project/src" "$project/tests/mono.cpp" -o mono-arm
+qemu-arm -L "$PWD/x-tools/$tc/$tc/sysroot" ./mono-arm
 python3 "$project/scripts/package.py"

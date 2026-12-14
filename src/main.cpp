@@ -675,9 +675,6 @@ class Window : public QWidget {
         repaint();
         for (auto child : findChildren<QWidget *>()) child->update();
         QTimer::singleShot(120, this, [this] {
-            // Submit after Qt has flushed the repainted backing store. This
-            // refreshes existing pixels only; ordinary move updates stay fast.
-            panelCommand('R');
             refreshing = false;
             refreshBtn->setEnabled(true);
         });

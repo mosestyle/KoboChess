@@ -131,7 +131,7 @@ static volatile sig_atomic_t stopping;
 static void stop(int sig) { stopping = sig; }
 
 int main(void) {
-    fputs("KoboChess 0.3.4: explicit startup/manual GC16 refresh; fast moves unchanged\n", stderr);
+    fputs("KoboChess 0.3.5: monochrome framebuffer and DU updates; no timed clearing\n", stderr);
     signal(SIGPIPE, SIG_IGN);
     if (find_owner(0, "KOBOCHESS_NICKEL_PID", "nickel") < 0 ||
         find_owner(1, "KOBOCHESS_SICKEL_PID", "sickel") < 0) return 2;
