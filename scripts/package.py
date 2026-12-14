@@ -92,6 +92,7 @@ def smoke(base, emulator, work):
             "-E", f"QT_PLUGIN_PATH={offscreen.parents[1]}", "-E", "QT_QPA_PLATFORM=offscreen",
             "-E", f"QT_QPA_FONTDIR={base}/qt/lib/fonts"]
     run(*qemu, BUILD / "core-arm", timeout=120)
+    run(*qemu, BUILD / "mono-arm", timeout=15)
     run(*qemu, base / "display-dump", "--self-test", cwd=work, timeout=15)
     check((work / "diagnostic-frame.ppm").read_bytes() ==
           b"P6\n2 1\n255\n\xff\0\0\0\xff\0", "ARM framebuffer pixel conversion")
