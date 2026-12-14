@@ -92,6 +92,9 @@ def smoke(base, emulator, work):
             "-E", f"QT_PLUGIN_PATH={offscreen.parents[1]}", "-E", "QT_QPA_PLATFORM=offscreen",
             "-E", f"QT_QPA_FONTDIR={base}/qt/lib/fonts"]
     run(*qemu, BUILD / "core-arm", timeout=120)
+    run(*qemu, base / "display-dump", "--self-test", cwd=work, timeout=15)
+    check((work / "diagnostic-frame.ppm").read_bytes() ==
+          b"P6\n2 1\n255\n\xff\0\0\0\xff\0", "ARM framebuffer pixel conversion")
     run(*qemu, base / "kobochess", "--smoke-test", "--check-qpa", "--capture", cwd=BUILD, timeout=90)
     run(*qemu, BUILD / "replay/touch-replay", "--smoke-test", timeout=90)
     sf = subprocess.check_output([*qemu, base / "stockfish", "go depth 2"], timeout=45, text=True)
