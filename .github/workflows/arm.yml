@@ -29,3 +29,8 @@ jobs:
           path: build/dist/KoboChess-v0.3.4-KoboClaraBW.zip*
           if-no-files-found: error
           compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: read-only-display-diagnostic
+          path: build/dist/display-dump
+          if-no-files-found: error

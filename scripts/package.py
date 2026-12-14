@@ -208,6 +208,7 @@ def pack(stage):
     pending.replace(output)
     checksum = f"{digest(output)}  {NAME}\n"
     (dist / (NAME+".sha256")).write_text(checksum)
+    copy(stage / ".adds/kobochess/display-dump", dist / "display-dump")
     print(checksum)
 
 

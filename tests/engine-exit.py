@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as tmp:
             for entry in tasks.glob("*/children"):
                 try:
                     children = entry.read_text().split()
-                except FileNotFoundError:
+                except (FileNotFoundError, ProcessLookupError):
                     continue
                 if children:
                     engine = Path("/proc", children[0])
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp:
         try:
             if (engine / "stat").read_text().split()[2] == "Z":
                 break
-        except FileNotFoundError:
+        except (FileNotFoundError, ProcessLookupError):
             break
         time.sleep(.02)
     else:
