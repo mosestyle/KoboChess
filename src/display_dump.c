@@ -30,6 +30,11 @@ static unsigned char component(uint32_t pixel, struct fb_bitfield field) {
 static int save(const unsigned char *pixels, const struct fb_var_screeninfo *v,
                 const struct fb_fix_screeninfo *f) {
     if (!valid(v, f)) return -1;
+    FILE *raw = fopen("diagnostic-frame.raw.tmp", "wb");
+    if (!raw) return -1;
+    int raw_ok = fwrite(pixels, 1, f->smem_len, raw) == f->smem_len;
+    if (fclose(raw)) raw_ok = 0;
+    if (!raw_ok || rename("diagnostic-frame.raw.tmp", "diagnostic-frame.raw")) return -1;
     FILE *image = fopen("diagnostic-frame.ppm.tmp", "wb");
     if (!image) return -1;
     int ok = fprintf(image, "P6\n%u %u\n255\n", v->xres, v->yres) > 0;
@@ -54,10 +59,14 @@ static int save(const unsigned char *pixels, const struct fb_var_screeninfo *v,
     ok = fprintf(metadata,
         "{\"width\":%u,\"height\":%u,\"virtual_width\":%u,\"virtual_height\":%u,"
         "\"xoffset\":%u,\"yoffset\":%u,\"stride\":%u,\"bpp\":%u,\"rotation\":%u,"
-        "\"smem_len\":%u,\"red_offset\":%u,\"green_offset\":%u,\"blue_offset\":%u}\n",
+        "\"smem_len\":%u,\"red_offset\":%u,\"green_offset\":%u,\"blue_offset\":%u,"
+        "\"red_length\":%u,\"green_length\":%u,\"blue_length\":%u,"
+        "\"alpha_offset\":%u,\"alpha_length\":%u,\"visual\":%u,\"grayscale\":%u}\n",
         v->xres, v->yres, v->xres_virtual, v->yres_virtual, v->xoffset, v->yoffset,
         f->line_length, v->bits_per_pixel, v->rotate, f->smem_len,
-        v->red.offset, v->green.offset, v->blue.offset) > 0;
+        v->red.offset, v->green.offset, v->blue.offset,
+        v->red.length, v->green.length, v->blue.length,
+        v->transp.offset, v->transp.length, f->visual, v->grayscale) > 0;
     if (fclose(metadata)) ok = 0;
     return ok ? rename("diagnostic-frame.json.tmp", "diagnostic-frame.json") : -1;
 }
