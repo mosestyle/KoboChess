@@ -11,7 +11,7 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 source, output = map(Path, sys.argv[1:3])
 repo = root / 'build/publish'
-build_commit = 'c89d7d0'
+build_commit = '37ffb7f'
 # Documentation may advance after a build. Executable source must match it.
 subprocess.run(['git', '-C', str(repo), 'diff', '--exit-code', build_commit, 'HEAD', '--',
                 'src', 'install', 'tests/launcher.py', 'tests/supervisor.py',
@@ -46,15 +46,15 @@ with tarfile.open(fileobj=buffer, mode='w:gz') as archive:
         archive.addfile(entry, io.BytesIO(data))
 contents['project-update.tar.gz'] = buffer.getvalue()
 contents['BUILD.json'] = json.dumps({
-    'version': '0.3.1',
+    'version': '0.3.2',
     'binary_commit': subprocess.check_output(['git', '-C', str(repo), 'rev-parse', build_commit]).decode().strip(),
     'documentation_commit': subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD']).decode().strip(),
-    'arm_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49290536547',
-    'desktop_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49290425440',
+    'arm_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49301142425',
+    'desktop_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49300989685',
     'sources': 'sources.tar.gz contains the sources used for the ARM build and bundled dependencies. '
                'project-update.tar.gz adds current project documentation and screenshots.',
-    'hardware_regression': 'Owner reports correct operation of 0.3.1 on Clara BW with firmware '
-                           '4.46.23852. Broader device and endurance testing remains ongoing.',
+    'hardware_regression': 'Pending physical verification of 0.3.2. The owner reported idle-exit '
+                           'and ghosting issues with 0.3.1.',
     'license': 'GPL-3.0-or-later for KoboChess. Dependencies retain their own terms.'
 }, indent=2).encode() + b'\n'
 contents['SHA256SUMS'] = ''.join(hashlib.sha256(data).hexdigest() + '  ' + name + '\n'

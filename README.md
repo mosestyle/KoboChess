@@ -136,7 +136,7 @@ The desktop workflow also captures screenshots from the actual application.
 
 ### Current verification
 
-[The 0.3.1 desktop run](https://github.com/mosestyle/KoboChess/actions/runs/49290425440) passed all 11 CTest cases, launcher tests and the independent-recovery tests. The white background, centered refresh control and unchanged game state after refresh are checked in the GUI test. The [fresh ARM build](https://github.com/mosestyle/KoboChess/actions/runs/49290536547) also passed the firmware dependency checks, QEMU GUI and Stockfish tests, synthetic touch replay and FAT32 packaging test.
+[The 0.3.2 desktop run](https://github.com/mosestyle/KoboChess/actions/runs/49300989685) passed all 11 CTest cases, launcher tests and independent recovery tests. The GUI tests check history browsing without save changes, deselection, brightness gesture direction, layout and refresh without changing the game. The panel-clear acknowledgement is exercised by the supervisor integration tests. The [ARM workflow](https://github.com/mosestyle/KoboChess/actions/runs/49301142425) also passed the source build, firmware dependency verification, QEMU GUI/Stockfish/touch tests and FAT32 packaging test. Physical brightness and ghosting verification remains pending.
 
 ### Verification history
 

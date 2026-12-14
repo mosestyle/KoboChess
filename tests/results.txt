@@ -31,3 +31,13 @@ Physical regression of 0.3.1 remains pending after installation.
 
 2026-12-14: owner reports that 0.3.1 works on the physical reference Clara BW.
 Broader device, firmware, endurance and battery testing remains ongoing.
+
+0.3.2, 2026-12-14, source commit 37ffb7f91dc553518f42b7ac7ab498d25b2165dc.
+Desktop run 49300989685: 11/11 CTest cases, launcher and recovery tests passed.
+GUI covers deselection on friendly/invalid squares, non-destructive history,
+brightness gesture direction, layout and refresh preserving the game.
+Recovery test includes physical-clear request/acknowledgement protocol.
+ARM run 49301142425: source build, ELF dependency closure, QEMU core/GUI/plugin/
+Snow/Stockfish and FAT32 preservation checks passed.
+Removed inactivity exit. Open game stays awake without input.
+Physical black-white clearing and frontlight adjustment require reader testing.
