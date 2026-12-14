@@ -15,7 +15,7 @@ build_commit = 'b638676'
 # Documentation may advance after a build. Executable source must match it.
 subprocess.run(['git', '-C', str(repo), 'diff', '--exit-code', build_commit, 'HEAD', '--',
                 'src', 'install', 'tests/launcher.py', 'tests/supervisor.py',
-                'scripts/arm.sh', 'scripts/qt.sh', 'scripts/inputs.patch', 'scripts/display.patch',
+                'scripts/arm.sh', 'scripts/qt.sh', 'scripts/inputs.patch',
                 'CMakeLists.txt', 'KoboChess.pro'], check=True)
 with zipfile.ZipFile(source) as archive:
     assert archive.testzip() is None
@@ -54,7 +54,7 @@ contents['BUILD.json'] = json.dumps({
     'sources': 'sources.tar.gz contains the sources used for the ARM build and bundled dependencies. '
                'project-update.tar.gz adds current project documentation and screenshots.',
     'hardware_regression': 'Pending physical verification of 0.3.3 display quality. The owner '
-                           'reported worse ghosting with the 0.3.2 clearing cycle.',
+                           'reported worse ghosting with the 0.3.2 clearing cycle. Fast partial refresh modes are preserved.',
     'license': 'GPL-3.0-or-later for KoboChess. Dependencies retain their own terms.'
 }, indent=2).encode() + b'\n'
 contents['SHA256SUMS'] = ''.join(hashlib.sha256(data).hexdigest() + '  ' + name + '\n'

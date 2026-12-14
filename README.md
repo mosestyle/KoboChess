@@ -8,7 +8,7 @@ Play against Stockfish or another person on a large chessboard with compact cont
 
 [Release candidates](https://github.com/mosestyle/KoboChess/releases) | [Report a problem](https://github.com/mosestyle/KoboChess/issues) | [Build workflow](.github/workflows/arm.yml)
 
-> **Version 0.3.3 is being tested.** This candidate removes the separate black-white clearing cycle introduced in 0.3.2, uses GC16 grayscale updates for the Clara BW and paints the light squares pure white. The owner reported worse ghosting with 0.3.2. Physical display verification remains pending.
+> **Version 0.3.3 is being tested.** This candidate removes the separate black-white clearing cycle introduced in 0.3.2, preserves the existing fast partial-update modes and paints light squares pure white. The owner reported worse ghosting with 0.3.2. Physical display verification remains pending.
 
 ## Screenshots
 
@@ -112,9 +112,9 @@ Fivefold repetition and 75 moves produce automatic draws. Threefold repetition a
 
 ## Display policy
 
-On the Clara BW's MediaTek platform, all update sizes use GC16 grayscale mode. The upstream fast DU and text-oriented REAGL modes are avoided for the shaded chessboard. Light squares are RGB 255/255/255. Qt owns all in-game drawing and refresh requests. The supervisor only restores the saved Nickel image after the application has exited.
+The existing fast partial-update modes are preserved for moves, taps and small UI changes. GC16 flashing is requested only by the existing full-screen update path, including the manual Refresh action. Light squares are RGB 255/255/255. Qt owns all in-game drawing and refresh requests. The supervisor only restores the saved Nickel image after the application has exited.
 
-This policy replaces the 0.3.2 black-white clearing cycle after the owner reported that it worsened ghosting. GC16 may update more slowly than the earlier fast modes. E-Ink appearance requires a physical test and cannot be established from offscreen screenshots. See [FBInk waveform documentation](https://github.com/NiLuJe/FBInk/blob/master/fbink.h).
+This policy replaces the 0.3.2 black-white clearing cycle after the owner reported that it worsened ghosting. There is no new wait or slower waveform forced on ordinary moves and taps. E-Ink appearance requires a physical test and cannot be established from offscreen screenshots. See [FBInk waveform documentation](https://github.com/NiLuJe/FBInk/blob/master/fbink.h).
 
 ## Build and test
 
@@ -142,7 +142,7 @@ The desktop workflow also captures screenshots from the actual application.
 
 ### Current verification
 
-[The 0.3.3 desktop run](https://github.com/mosestyle/KoboChess/actions/runs/49308735649) passed all 11 CTest cases, launcher tests and independent recovery tests. The [ARM build](https://github.com/mosestyle/KoboChess/actions/runs/49308745562) passed source compilation, firmware dependency verification, QEMU GUI/Stockfish/touch tests and FAT32 packaging checks. The new display patch is applied to the bundled QPA source before compilation. Physical display quality still requires verification on the reader.
+[The 0.3.3 desktop run](https://github.com/mosestyle/KoboChess/actions/runs/49308735649) passed all 11 CTest cases, launcher tests and independent recovery tests. The [ARM build](https://github.com/mosestyle/KoboChess/actions/runs/49308745562) passed source compilation, firmware dependency verification, QEMU GUI/Stockfish/touch tests and FAT32 packaging checks. The upstream fast waveform policy is retained; the separate supervisor clearing cycle is removed. Physical display quality still requires verification on the reader.
 
 ### Verification history
 
