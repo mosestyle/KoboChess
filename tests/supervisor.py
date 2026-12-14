@@ -31,6 +31,9 @@ with tempfile.TemporaryDirectory() as tmp:
                     str(root/'src/guard.c'), '-o', str(base/'guard')], check=True)
     (base/'kobochess').write_text('''#!/usr/bin/python3
 import os,time
+os.write(int(os.environ['KOBOCHESS_HEARTBEAT']),b'F')
+assert os.read(int(os.environ['KOBOCHESS_DISPLAY_REPLY']),1)==b'C'
+os.write(int(os.environ['KOBOCHESS_HEARTBEAT']),b'R')
 open('ready','w').write(str(os.getpid()))
 while True:
     os.write(int(os.environ['KOBOCHESS_HEARTBEAT']),b'.')

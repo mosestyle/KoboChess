@@ -16,6 +16,7 @@
 #endif
 #ifdef Q_OS_LINUX
 #include <fcntl.h>
+#include <sys/ioctl.h>
 #endif
 using namespace chess;
 static QString qs(const std::string &s) { return QString::fromStdString(s); }
@@ -253,8 +254,14 @@ class Board : public QWidget {
 class Window : public QWidget {
     Game game;
     Board *board;
-    QLabel *top, *bottom, *clockLabel;
-    QPushButton *undoBtn, *redoBtn, *hintBtn, *newBtn, *settingsBtn, *drawBtn, *exitBtn, *flipBtn, *refreshBtn;
+    QLabel *top, *bottom, *clockLabel, *historyLabel;
+    QPushButton *undoBtn, *redoBtn, *hintBtn, *newBtn, *settingsBtn, *drawBtn, *exitBtn, *flipBtn, *refreshBtn, *previousBtn, *nextBtn;
+    Game reviewGame;
+    int reviewPly = -1;
+    bool refreshing = false, brightnessGesture = false, brightnessDragged = false;
+    bool brightnessError = false;
+    int brightness = 50, gestureBrightness = 50, gestureStartY = 0, gestureStartX = 0;
+    QElapsedTimer brightnessThrottle;
     QTimer poll;
     std::future<EngineResult> future;
     int engineState = 0;
@@ -347,7 +354,22 @@ class Window : public QWidget {
         claimed = j["claimed"].toBool() && game.claimable();
     }
     bool over() { return claimed || !game.status().empty(); }
+    void browse(int direction) {
+        if (busy) return;
+        int count = int(game.moves.size());
+        int next = qBound(0, (reviewPly < 0 ? count : reviewPly) + direction, count);
+        reviewPly = next == count ? -1 : next;
+        reviewGame = Game{};
+        for (int n = 0; n < next; ++n) reviewGame.play(game.moves[n]);
+        board->selected = -1;
+        board->hint = {};
+        refresh();
+    }
     void refresh() {
+        board->game = reviewPly < 0 ? &game : &reviewGame;
+        historyLabel->setText(QString("%1/%2").arg(reviewPly < 0 ? int(game.moves.size()) : reviewPly).arg(game.moves.size()));
+        previousBtn->setEnabled(!busy && (reviewPly < 0 ? !game.moves.empty() : reviewPly > 0));
+        nextBtn->setEnabled(!busy && reviewPly >= 0);
         top->setText(vsAI ? QString("%1 · %2 %3")
                                 .arg(engineState == 1 ? QString("Stockfish")
                                      : engineState == 0 && QFileInfo(engine).isExecutable()
@@ -357,16 +379,16 @@ class Window : public QWidget {
                                 .arg(level)
                           : tr2("Two players", "Två spelare"));
         bottom->setText(
-            busy ? (thinkingHint ? tr2("Finding hint…", "Söker tips…") : tr2("Thinking…", "Tänker…"))
+            reviewPly >= 0 ? tr2("Viewing history", "Visar historik") : busy ? (thinkingHint ? tr2("Finding hint…", "Söker tips…") : tr2("Thinking…", "Tänker…"))
                  : statusText() + (invalidSave  ? tr2(" · Invalid save", " · Ogiltig sparfil")
                                    : saveFailed ? tr2(" · Save failed", " · Kunde inte spara")
                                                 : QString()));
-        undoBtn->setEnabled(!busy && !game.moves.empty() && !(vsAI && human == -1 && game.moves.size() == 1));
-        redoBtn->setEnabled(!busy && !game.redo.empty());
-        hintBtn->setEnabled(!busy && !over());
+        undoBtn->setEnabled(reviewPly < 0 && !busy && !game.moves.empty() && !(vsAI && human == -1 && game.moves.size() == 1));
+        redoBtn->setEnabled(reviewPly < 0 && !busy && !game.redo.empty());
+        hintBtn->setEnabled(reviewPly < 0 && !busy && !over());
         newBtn->setEnabled(!busy);
         settingsBtn->setEnabled(!busy);
-        drawBtn->setVisible(!busy && !over() && game.claimable());
+        drawBtn->setVisible(reviewPly < 0 && !busy && !over() && game.claimable());
         refreshBtn->setText(tr2("Refresh", "Uppdatera"));
         exitBtn->setText(tr2("Exit", "Avsluta"));
         flipBtn->setText(tr2("Flip", "Vänd"));
@@ -404,12 +426,12 @@ class Window : public QWidget {
             startEngine(false);
     }
     void clickSquare(int i) {
-        if (busy || over() || (vsAI && game.pos().turn != human))
+        if (reviewPly >= 0 || busy || over() || (vsAI && game.pos().turn != human))
             return;
         auto &p = game.pos();
         board->hint = {};
         if (side(p.b[i]) == p.turn) {
-            board->selected = board->selected == i ? -1 : i;
+            board->selected = board->selected >= 0 ? -1 : i;
             board->refreshCells();
             return;
         }
@@ -418,6 +440,7 @@ class Window : public QWidget {
             if (m.from == board->selected && m.to == i)
                 choices.push_back(m);
         if (choices.empty()) {
+            board->selected = -1;
             board->refreshCells();
             return;
         }
@@ -462,6 +485,7 @@ class Window : public QWidget {
         connect(&buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
         if (dlg.exec() != QDialog::Accepted)
             return;
+        reviewPly = -1;
         vsAI = mode.currentIndex() == 0;
         human = colour.currentIndex() == 2   ? (QRandomGenerator::global()->bounded(2) ? 1 : -1)
                 : colour.currentIndex() == 0 ? 1
@@ -520,7 +544,7 @@ class Window : public QWidget {
         clockLabel->setObjectName("clock");
         auto *clockTimer = new QTimer(this);
         connect(clockTimer, &QTimer::timeout, this, [this] {
-            clockLabel->setText(QTime::currentTime().toString("HH:mm"));
+            if (!brightnessGesture) clockLabel->setText(QTime::currentTime().toString("HH:mm"));
         });
         clockTimer->start(1000);
         refreshBtn = new QPushButton;
@@ -528,7 +552,17 @@ class Window : public QWidget {
         top = new QLabel;
         exitBtn = new QPushButton("Exit");
         header->addWidget(clockLabel, 0, 0, Qt::AlignLeft);
-        header->addWidget(refreshBtn, 0, 1, Qt::AlignCenter);
+        previousBtn = new QPushButton(QString(QChar(0x2039)));
+        nextBtn = new QPushButton(QString(QChar(0x203a)));
+        previousBtn->setObjectName("historyPrevious");
+        nextBtn->setObjectName("historyNext");
+        historyLabel = new QLabel;
+        historyLabel->setAlignment(Qt::AlignCenter);
+        auto *navigation = new QHBoxLayout;
+        navigation->addWidget(previousBtn);
+        navigation->addWidget(historyLabel);
+        navigation->addWidget(nextBtn);
+        header->addLayout(navigation, 0, 1);
         header->addWidget(exitBtn, 0, 2, Qt::AlignRight);
         for (int col = 0; col < 3; ++col) header->setColumnStretch(col, 1);
         lay->addLayout(header);
@@ -553,9 +587,10 @@ class Window : public QWidget {
         newBtn = new QPushButton;
         settingsBtn = new QPushButton;
         drawBtn = new QPushButton;
-        second->addWidget(newBtn, 1);
+        second->addWidget(newBtn, 2);
         second->addWidget(settingsBtn, 1);
-        second->addWidget(drawBtn, 1);
+        second->addWidget(refreshBtn, 1);
+        status->addWidget(drawBtn);
         lay->addLayout(second);
         setStyleSheet(
             "QWidget{background:white;color:black;} QPushButton{background:#f5f5f5;border:1px solid "
@@ -564,7 +599,14 @@ class Window : public QWidget {
         board->tapped = [this](int i) { clickSquare(i); };
         connect(exitBtn, &QPushButton::clicked, this, &QWidget::close);
         connect(refreshBtn, &QPushButton::clicked, this, [this] { fullRefresh(); });
-        QTimer::singleShot(350, this, [this] { fullRefresh(); });
+        connect(previousBtn, &QPushButton::clicked, this, [this] { browse(-1); });
+        connect(nextBtn, &QPushButton::clicked, this, [this] { browse(1); });
+        QTimer::singleShot(350, this, [this] { finishRefresh(); });
+        if (QGuiApplication::platformName() == "kobo") {
+            QSettings conf("/mnt/onboard/.kobo/Kobo/Kobo eReader.conf", QSettings::IniFormat);
+            brightness = qBound(0, conf.value("PowerOptions/FrontLightLevel", 50).toInt(), 100);
+            if (!conf.value("PowerOptions/FrontLightState", true).toBool()) brightness = 0;
+        }
         connect(flipBtn, &QPushButton::clicked, this, [this] {
             board->flipped = !board->flipped;
             save();
@@ -630,19 +672,47 @@ class Window : public QWidget {
         qCritical() << "Smoke test failed at main.cpp line" << line;
         return false;
     }
-    void fullRefresh() {
+    void finishRefresh() {
         repaint();
         for (auto child : findChildren<QWidget *>()) child->update();
+        QTimer::singleShot(120, this, [this] {
+            panelCommand('R');
+            refreshing = false;
+            refreshBtn->setEnabled(true);
+        });
+    }
+    void panelCommand(char command) {
 #ifdef Q_OS_LINUX
         if (QGuiApplication::platformName() == "kobo") {
             bool ok = false;
-            const int fd = qEnvironmentVariableIntValue("KOBOCHESS_HEARTBEAT", &ok);
-            // Process the backing-store repaint before the supervisor flashes the panel.
-            if (ok && fd >= 3) QTimer::singleShot(120, this, [fd] {
-                if (write(fd, "R", 1) != 1) qWarning("Panel refresh request failed");
-            });
+            int fd = qEnvironmentVariableIntValue("KOBOCHESS_HEARTBEAT", &ok);
+            if (!ok || fd < 3 || write(fd, &command, 1) != 1)
+                qWarning("Panel request failed");
+        }
+#else
+        Q_UNUSED(command);
+#endif
+    }
+    void fullRefresh() {
+        if (refreshing) return;
+        refreshing = true;
+        refreshBtn->setEnabled(false);
+        if (QGuiApplication::platformName() == "kobo") panelCommand('F');
+        else finishRefresh();
+    }
+    bool setBrightness(int value) {
+        value = qBound(0, value, 100);
+#ifdef Q_OS_LINUX
+        if (QGuiApplication::platformName() == "kobo") {
+            const int fd = open("/dev/ntx_io", O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+            if (fd < 0) return false;
+            const int result = ioctl(fd, 241, value);
+            close(fd);
+            if (result != 0) return false;
         }
 #endif
+        brightness = value;
+        return true;
     }
     bool captureGallery() {
         stopEngine();
@@ -704,18 +774,42 @@ class Window : public QWidget {
         tap(index("e2"));
         if (!board->cells[6 * 8 + 4].focus || !board->cells[4 * 8 + 4].target)
             return failedCheck(__LINE__);
+        tap(index("d2"));
+        if (board->selected >= 0 || !game.moves.empty()) return failedCheck(__LINE__);
+        tap(index("e2"));
+        tap(index("f5"));
+        if (board->selected >= 0 || !game.moves.empty()) return failedCheck(__LINE__);
+        tap(index("e2"));
         tap(index("e4"));
         if (game.moves.size() != 1 || uci(game.moves.back()) != "e2e4" ||
             board->cells[4 * 8 + 4].piece != P || !board->cells[4 * 8 + 4].last ||
             board->cells[4 * 8 + 4].target || board->cells[6 * 8 + 4].piece)
             return failedCheck(__LINE__);
+        const auto liveFen = fen(game.pos());
+        const auto savedBytes = [&] { QFile f(path + "/game.json"); f.open(QIODevice::ReadOnly); return f.readAll(); }();
+        previousBtn->click();
+        if (reviewPly != 0 || board->game != &reviewGame || reviewGame.moves.size() != 0 ||
+            fen(game.pos()) != liveFen || game.moves.size() != 1) return failedCheck(__LINE__);
+        nextBtn->click();
+        QFile savedFile(path + "/game.json"); savedFile.open(QIODevice::ReadOnly);
+        if (reviewPly != -1 || board->game != &game || fen(game.pos()) != liveFen ||
+            savedFile.readAll() != savedBytes) return failedCheck(__LINE__);
+        // A left-edge drag adjusts the light without selecting or moving a piece.
+        brightness = 50;
+        QPoint edge(10, board->height() / 2);
+        QMouseEvent lightDown(QEvent::MouseButtonPress, QPointF(edge), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(board, &lightDown);
+        QMouseEvent lightUp(QEvent::MouseButtonRelease, QPointF(edge - QPoint(0, 120)), Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+        QApplication::sendEvent(board, &lightUp);
+        if (brightness <= 50 || fen(game.pos()) != liveFen || board->selected >= 0) return failedCheck(__LINE__);
         const auto beforeRefresh = fen(game.pos());
         const auto moveCount = game.moves.size();
         refreshBtn->click();
         if (fen(game.pos()) != beforeRefresh || game.moves.size() != moveCount ||
             clockLabel->text().size() != 5 ||
-            refreshBtn->geometry().center().x() < width() / 2 - 30 ||
-            refreshBtn->geometry().center().x() > width() / 2 + 30)
+            refreshBtn->geometry().top() <= board->geometry().bottom() ||
+            qAbs(settingsBtn->width() - hintBtn->width()) > 5 ||
+            qAbs(refreshBtn->width() - flipBtn->width()) > 5)
             return failedCheck(__LINE__);
         undoBtn->click();
         if (!game.moves.empty())
@@ -832,11 +926,55 @@ class Window : public QWidget {
             b->setMinimumWidth(qMax(64, width() / 7));
         }
     }
-    bool eventFilter(QObject *, QEvent *event) override {
+    bool eventFilter(QObject *watched, QEvent *event) override {
         if (!isVisible()) return false;
         if (event->type() == QEvent::TouchBegin || event->type() == QEvent::MouseButtonPress ||
             event->type() == QEvent::KeyPress)
             lastInput.restart();
+        if (event->type() == QEvent::MouseButtonPress || event->type() == QEvent::MouseMove ||
+            event->type() == QEvent::MouseButtonRelease) {
+            auto *mouse = static_cast<QMouseEvent *>(event);
+            auto *widget = qobject_cast<QWidget *>(watched);
+            if (widget) {
+                QPoint point = widget->mapTo(this, mouse->pos());
+                if (event->type() == QEvent::MouseButtonPress && mouse->button() == Qt::LeftButton &&
+                    widget == board && point.x() < qMax(36, width() / 20) && !refreshing) {
+                    brightnessGesture = true;
+                    brightnessDragged = false;
+                    gestureStartY = point.y();
+                    gestureStartX = point.x();
+                    brightnessError = false;
+                    gestureBrightness = brightness;
+                    brightnessThrottle.invalidate();
+                    return true;
+                }
+                if (brightnessGesture) {
+                    int distance = gestureStartY - point.y();
+                    if (qAbs(distance) > 24) brightnessDragged = true;
+                    if (brightnessDragged && (!brightnessThrottle.isValid() || brightnessThrottle.elapsed() > 80 ||
+                                               event->type() == QEvent::MouseButtonRelease)) {
+                        if (!setBrightness(gestureBrightness + distance * 100 / qMax(1, height() * 2 / 3))) {
+                            brightnessError = true;
+                            qWarning("Frontlight adjustment unavailable");
+                        }
+                        brightnessThrottle.restart();
+                    }
+                    if (event->type() == QEvent::MouseButtonRelease) {
+                        brightnessGesture = false;
+                        if (brightnessDragged) {
+                            bottom->setText(brightnessError ? tr2("Brightness unavailable", "Ljusstyrka ej tillganglig") : tr2("Brightness", "Ljusstyrka") + QString(" %1%").arg(brightness));
+                            QTimer::singleShot(1500, this, [this] { refresh(); });
+                        } else if (qAbs(point.x() - gestureStartX) + qAbs(point.y() - gestureStartY) <= 24) {
+                            QPoint local = board->mapFrom(this, point);
+                            QRect r = board->rectBoard();
+                            if (r.contains(local)) clickSquare(board->squareAt((local.y()-r.y())/(r.height()/8),
+                                                                            (local.x()-r.x())/(r.width()/8)));
+                        }
+                    }
+                    return true;
+                }
+            }
+        }
         if (event->type() == QEvent::KeyPress) {
             auto key = static_cast<QKeyEvent *>(event);
             // Rain92's Key_Power and Key_SleepCover. Let Nickel manage actual suspend.
@@ -853,7 +991,7 @@ class Window : public QWidget {
         return false;
     }
     QElapsedTimer lastInput;
-    bool idle() const { return lastInput.isValid() && lastInput.elapsed() >= 300000; }
+
     void closeEvent(QCloseEvent *e) override {
         stopEngine();
         if (saveFailed)
@@ -918,9 +1056,20 @@ int main(int argc, char **argv) {
         int fd = qEnvironmentVariableIntValue("KOBOCHESS_HEARTBEAT", &ok);
         if (!ok || fd < 3 || fcntl(fd, F_SETFD, FD_CLOEXEC) < 0 || write(fd, ".", 1) != 1)
             return 3;
+        bool replyOk = false;
+        int replyFd = qEnvironmentVariableIntValue("KOBOCHESS_DISPLAY_REPLY", &replyOk);
+        if (!replyOk || replyFd < 3 || fcntl(replyFd, F_SETFD, FD_CLOEXEC) < 0 ||
+            fcntl(replyFd, F_SETFL, O_NONBLOCK) < 0) return 3;
+        auto *reply = new QSocketNotifier(replyFd, QSocketNotifier::Read, &w);
+        QObject::connect(reply, &QSocketNotifier::activated, &w, [&w, replyFd] {
+            char data[32];
+            ssize_t n;
+            while ((n = read(replyFd, data, sizeof(data))) > 0)
+                for (ssize_t i = 0; i < n; ++i) if (data[i] == 'C') w.finishRefresh();
+        });
         w.lastInput.start();
-        QObject::connect(&heartbeat, &QTimer::timeout, &w, [&w, fd] {
-            if (w.idle() || write(fd, ".", 1) != 1)
+        QObject::connect(&heartbeat, &QTimer::timeout, &w, [fd] {
+            if (write(fd, ".", 1) != 1)
                 QApplication::quit();
         });
         heartbeat.start(5000);

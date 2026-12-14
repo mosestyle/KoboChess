@@ -6,9 +6,9 @@
 
 Play against Stockfish or another person on a large chessboard with compact controls, automatic saving and English or Swedish text.
 
-[Download v0.3.1](https://github.com/mosestyle/KoboChess/releases/tag/v0.3.1) | [Report a problem](https://github.com/mosestyle/KoboChess/issues) | [Build workflow](.github/workflows/arm.yml)
+[Release candidates](https://github.com/mosestyle/KoboChess/releases) | [Report a problem](https://github.com/mosestyle/KoboChess/issues) | [Build workflow](.github/workflows/arm.yml)
 
-> **Version 0.3.1 is available.** The owner reports correct operation on a physical Kobo Clara BW with firmware 4.46.23852 after the sleep, input and display corrections. Other models and firmware versions remain unverified.
+> **Version 0.3.2 is being tested.** Version 0.3.1 was returned to draft after the owner reported unwanted sleep and persistent display ghosting. The new candidate removes the inactivity exit and adds a synchronized panel-clearing cycle. Other models and firmware versions remain unverified.
 
 ## Screenshots
 
@@ -33,11 +33,13 @@ Actual application captures from the offscreen Qt test environment at 1072 x 144
 - Undo, redo, hints, board rotation and optional legal move highlights.
 - Castling, en passant, four promotion choices, checkmate, stalemate and draw handling.
 - Automatic saving and recovery, English and Swedish interfaces.
-- A clock at the upper left and a **Refresh** button at the upper center.
+- A clock at the upper left and previous/next history arrows at the upper center.
+- Left-edge vertical swipes adjust frontlight brightness during play.
+- New game occupies the left half of the bottom row, with Settings and Refresh below Hint and Flip.
 - A large board with two compact control rows.
 - Bundled ARM application, Qt runtime, fonts and engine for offline play.
 
-**Refresh** redraws the current position and requests a full flashing E-Ink update. It preserves the game and move history.
+**Refresh** runs a completed black-to-white panel clearing cycle before repainting the position. It preserves the game, selection and move history. The operation intentionally flashes the E-Ink panel.
 
 ## Compatibility
 
@@ -67,13 +69,13 @@ The reader normally displays **Connected and charging** while USB storage is exp
 Check the downloaded archive against its supplied checksum.
 
 ```powershell
-Get-FileHash .\KoboChess-v0.3.1-KoboClaraBW.zip -Algorithm SHA256
+Get-FileHash .\KoboChess-v0.3.2-KoboClaraBW.zip -Algorithm SHA256
 ```
 
 On Linux, use the supplied checksum file. After extraction, the contents can also be verified.
 
 ```sh
-sha256sum -c KoboChess-v0.3.1-KoboClaraBW.zip.sha256
+sha256sum -c KoboChess-v0.3.2-KoboClaraBW.zip.sha256
 # From the extracted directory
 sha256sum -c SHA256SUMS
 ```
@@ -84,9 +86,15 @@ Tap a piece and its destination. **New game** opens opponent, side and difficult
 
 Use **Exit / Avsluta** at the upper right before putting the reader to sleep, closing its cover or connecting USB. On the tested firmware, Nickel owns the physical power and cover inputs, so these controls cannot be relied on while playing.
 
-The 0.3.1 supervisor pauses Nickel and its watchdog during play. This prevents Nickel from displaying its home screen or PIN dialog over the game and from treating intercepted chess taps as inactivity. A separate recovery process restores the saved panel image and resumes Nickel if the supervisor crashes or stops responding. The application also returns to Nickel after five minutes without input. Active play resets that timer.
+The supervisor pauses Nickel and its watchdog during play. This prevents Nickel from displaying its home screen or PIN dialog over the game and from treating intercepted chess taps as inactivity. A separate recovery process restores the saved panel image and resumes Nickel if the supervisor crashes or stops responding. There is no inactivity timeout while KoboChess is open, including when you leave the board untouched. Exit explicitly when finished.
 
-The owner reports that the updated application works on the reference reader. Extended battery, suspend/resume and crash-recovery testing across devices remains ongoing. A normal reader restart remains the recovery path if Nickel does not respond.
+The owner reported remaining sleep and ghosting issues in 0.3.1. The 0.3.2 corrections require physical verification. Extended battery, suspend/resume and crash-recovery testing across devices remains ongoing. A normal reader restart remains the recovery path if Nickel does not respond.
+
+The header arrows browse past positions without undoing moves or changing the saved game. Step forward to the latest position to resume play. Undo and redo retain their game-editing behavior and are disabled during history review.
+
+Tapping another friendly piece or an invalid destination clears the current selection. Tapping a legal destination still makes the move.
+
+Swipe vertically within the leftmost 5% of the board area to change brightness. A short tap there still selects a square. The hardware brightness path uses the same NTX intensity ioctl documented in [KOReader's Kobo frontlight implementation](https://github.com/koreader/koreader-base/blob/master/ffi/kobolight.lua). Warmth is left unchanged, and Nickel's settings file is read without modification. Hardware brightness behavior requires device testing.
 
 Stockfish has bounded thinking times and no pondering. Difficulty settings are not calibrated to Elo ratings. An engine timeout, illegal reply or startup failure activates the internal engine.
 
@@ -134,7 +142,7 @@ The desktop workflow also captures screenshots from the actual application.
 
 The original 0.3.0 build passed the Linux core suite (1/1), desktop and engine tests (11/11), launcher simulation, ARM dependency checks, QEMU tests and FAT32 packaging checks. The owner confirmed startup on a physical Clara BW after the button-grab correction.
 
-Version 0.3.1 replaces that instruction-level hotfix with a source build. Its tests include independent recovery after supervisor termination, forced termination and suspension, plus a check that **Refresh** preserves the position and move history. See the workflow runs and release notes for the results of the current commit. The owner has confirmed correct operation of 0.3.1 on the reference reader. Broader hardware testing remains ongoing.
+Version 0.3.1 replaces that instruction-level hotfix with a source build. Its tests include independent recovery after supervisor termination, forced termination and suspension, plus a check that **Refresh** preserves the position and move history. See the workflow runs and release notes for the results of the current commit. Initial positive feedback on 0.3.1 was followed by reports of sleep and ghosting. Version 0.3.1 remains a draft. Version 0.3.2 requires physical regression testing.
 
 ## Dependencies and licensing
 

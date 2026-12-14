@@ -1,4 +1,4 @@
-// Linux supervisor for KoboChess. Nickel stays alive and never receives a signal.
+// Linux supervisor with independent Nickel recovery and panel clearing.
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
@@ -113,8 +113,18 @@ static int white_screen(void) {
     size_t mapped = 0;
     unsigned char *pixels = fbink_get_fb_pointer(fb, &mapped);
     if (!pixels || mapped < bytes) return -1;
+    // Complete a black-to-white transition before Qt redraws the board.
+    // Waiting prevents the MTK update queue from coalescing both images.
+    for (size_t i = 0; i + 4 <= bytes; i += 4) {
+        pixels[i] = pixels[i + 1] = pixels[i + 2] = 0;
+        pixels[i + 3] = 255;
+    }
+    if (panel_refresh() < 0) return -1;
+    if (state.unreliable_wait_for || fbink_wait_for_complete(fb, LAST_MARKER) < 0) usleep(700000);
     memset(pixels, 255, bytes);
-    return panel_refresh();
+    if (panel_refresh() < 0) return -1;
+    if (state.unreliable_wait_for || fbink_wait_for_complete(fb, LAST_MARKER) < 0) usleep(700000);
+    return 0;
 }
 #define TIMEOUT_MS 30000
 #define RESCUE_TIMEOUT_MS 45000
@@ -145,8 +155,8 @@ int main(void) {
     sigaction(SIGTERM, &action, NULL);
     sigaction(SIGHUP, &action, NULL);
     sigaction(SIGINT, &action, NULL);
-    int pipefd[2];
-    if (pipe(pipefd) < 0)
+    int pipefd[2], display[2];
+    if (pipe(pipefd) < 0 || pipe(display) < 0)
         return 2;
 #ifndef GUARD_TEST
     usleep(450000); // Allow the NickelMenu popup to close.
@@ -170,6 +180,8 @@ int main(void) {
         signal(SIGINT, SIG_IGN);
         close(pipefd[0]);
         close(pipefd[1]);
+        close(display[0]);
+        close(display[1]);
         close(rescue[1]);
         struct pollfd watch = {.fd = rescue[0], .events = POLLIN};
         for (;;) {
@@ -201,6 +213,7 @@ int main(void) {
         return 2;
     if (!child) {
         close(rescue[1]);
+        close(display[1]);
         if (prctl(PR_SET_PDEATHSIG, SIGKILL) < 0 || getppid() != parent)
             _exit(126);
         close(pipefd[0]);
@@ -208,10 +221,13 @@ int main(void) {
         snprintf(number, sizeof(number), "%d", pipefd[1]);
         if (setenv("KOBOCHESS_HEARTBEAT", number, 1))
             _exit(126);
+        snprintf(number, sizeof(number), "%d", display[0]);
+        if (setenv("KOBOCHESS_DISPLAY_REPLY", number, 1)) _exit(126);
         execl("./kobochess", "./kobochess", (char *)NULL);
         _exit(127);
     }
     close(pipefd[1]);
+    close(display[0]);
     struct pollfd watch = {.fd = pipefd[0], .events = POLLIN};
     while (!stopping) {
         int rc = poll(&watch, 1, TIMEOUT_MS);
@@ -226,10 +242,15 @@ int main(void) {
         ssize_t received = read(pipefd[0], buf, sizeof(buf));
         if (received <= 0)
             break;
-        if (memchr(buf, 'R', (size_t)received)) panel_refresh();
+        for (ssize_t i = 0; i < received; ++i) {
+            if (buf[i] == 'F') {
+                if (white_screen() < 0 || write(display[1], "C", 1) != 1) stopping = 1;
+            } else if (buf[i] == 'R') panel_refresh();
+        }
         if (write(rescue[1], ".", 1) != 1) { stopping = 1; break; }
     }
     close(pipefd[0]);
+    close(display[1]);
     int status;
     if (stopping)
         kill(child, SIGTERM);
