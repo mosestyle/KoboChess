@@ -707,7 +707,7 @@ class Window : public QWidget {
             const int fd = open("/dev/ntx_io", O_RDONLY | O_NONBLOCK | O_CLOEXEC);
             if (fd < 0) return false;
             const int result = ioctl(fd, 241, value);
-            close(fd);
+            ::close(fd);
             if (result != 0) return false;
         }
 #endif
