@@ -2,6 +2,8 @@
 
 **Offline chess for Kobo Clara BW, launched directly from NickelMenu.**
 
+[![Desktop build and tests](https://github.com/mosestyle/KoboChess/actions/workflows/desktop.yml/badge.svg)](https://github.com/mosestyle/KoboChess/actions/workflows/desktop.yml)
+
 Play against Stockfish or another person on a large chessboard with compact controls, automatic saving and English or Swedish text.
 
 [Releases](https://github.com/mosestyle/KoboChess/releases) | [Report a problem](https://github.com/mosestyle/KoboChess/issues) | [Build workflow](.github/workflows/arm.yml)
@@ -123,6 +125,10 @@ Run `build/desktop/kobochess --windowed` for desktop use. `KOBOCHESS_DATA` selec
 The ARM build pins the toolchain and dependency revisions, builds Qt and its Kobo platform plugin together, then verifies ELF attributes, dependencies and symbol versions against reference firmware. QEMU exercises the core, GUI, plugin loading, synthetic touch and ARM Stockfish. A FAT32 round-trip checks installation layout and preservation of an existing save and menu configuration. Packages are written to `build/dist/`.
 
 The desktop workflow also captures screenshots from the actual application.
+
+### Current verification
+
+[The 0.3.1 desktop run](https://github.com/mosestyle/KoboChess/actions/runs/49290425440) passed all 11 CTest cases, launcher tests and the independent-recovery tests. The white background, centered refresh control and unchanged game state after refresh are checked in the GUI test.
 
 ### Verification history
 
