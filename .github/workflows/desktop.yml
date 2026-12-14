@@ -12,6 +12,7 @@ jobs:
       - run: ctest --test-dir build --output-on-failure
       - run: python3 tests/launcher.py
       - run: python3 tests/supervisor.py
+      - run: python3 tests/display-dump.py
       - name: Capture application screenshots
         run: |
           mkdir -p build/screenshots

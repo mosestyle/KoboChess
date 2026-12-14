@@ -36,4 +36,16 @@ if [ "$(cat /sys/class/input/event1/device/name 2>/dev/null)" = "cyttsp5_mt" ] &
     echo "Using cyttsp5 touch and bd71828 power. Cover events unavailable."
 fi
 export KOBOCHESS_DATA="$BASE" KOBOCHESS_ENGINE="$BASE/stockfish"
+if [ -f diagnostics.enable ] && [ -x display-dump ]; then
+    echo "Display diagnostic armed: one read-only capture after 8 seconds"
+    (
+        exec 9>&-
+        sleep 8
+        capture_pid=$(pidof kobochess || true)
+        if [ -f diagnostics.enable ] &&
+           [ "$(readlink "/proc/$capture_pid/exe" 2>/dev/null)" = "$BASE/kobochess" ]; then
+            ./display-dump
+        fi
+    ) &
+fi
 exec ./guard

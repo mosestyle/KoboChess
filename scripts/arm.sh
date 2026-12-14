@@ -56,6 +56,7 @@ git -C qpa apply --reverse --check "$project/scripts/inputs.patch" 2>/dev/null |
     git -C qpa apply "$project/scripts/inputs.patch"
 python3 "$project/tests/launcher.py"
 python3 "$project/tests/supervisor.py"
+python3 "$project/tests/display-dump.py"
 bash "$project/scripts/qt.sh"
 
 qmake=$PWD/host/bin/qmake
@@ -64,6 +65,7 @@ qmake=$PWD/host/bin/qmake
 (cd app && "$qmake" "$project/KoboChess.pro" && make -j"$JOBS")
 (cd replay && "$qmake" "$project/KoboChess.pro" "TOUCH_REPLAY=$PWD/../qpa" && make -j"$JOBS")
 flags=(-O2 -march=armv7-a -mfpu=neon -mfloat-abi=hard)
+"$tc-gcc" "${flags[@]}" -Wall -Wextra -Werror "$project/src/display_dump.c" -o display-dump
 "$tc-gcc" "${flags[@]}" -Wall -DFBINK_FOR_KOBO -Iqpa/FBInk "$project/src/guard.c" \
     qpa/FBInk/Release/libfbink.a -lm -o guard
 # Stockfish 11's armv7 Makefile can select softfp. Use the same hard-float compiler explicitly.

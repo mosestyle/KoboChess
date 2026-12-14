@@ -8,7 +8,7 @@ Play against Stockfish or another person on a large chessboard with compact cont
 
 [Release candidates](https://github.com/mosestyle/KoboChess/releases) | [Report a problem](https://github.com/mosestyle/KoboChess/issues) | [Build workflow](.github/workflows/arm.yml)
 
-> **Version 0.3.3 is being tested.** This candidate removes the separate black-white clearing cycle introduced in 0.3.2, preserves the existing fast partial-update modes and paints light squares pure white. The owner reported worse ghosting with 0.3.2. Physical display verification remains pending.
+> **Display diagnostics are in progress.** The owner reports that ghosting persists in 0.3.3 and that the blank-book comparison did not help. Version 0.3.4 adds an optional one-shot read-only framebuffer capture. The chess executable and existing fast display plugin are unchanged.
 
 ## Screenshots
 
@@ -69,13 +69,13 @@ The reader normally displays **Connected and charging** while USB storage is exp
 Check the downloaded archive against its supplied checksum.
 
 ```powershell
-Get-FileHash .\KoboChess-v0.3.3-KoboClaraBW.zip -Algorithm SHA256
+Get-FileHash .\KoboChess-v0.3.4-KoboClaraBW.zip -Algorithm SHA256
 ```
 
 On Linux, use the supplied checksum file. After extraction, the contents can also be verified.
 
 ```sh
-sha256sum -c KoboChess-v0.3.3-KoboClaraBW.zip.sha256
+sha256sum -c KoboChess-v0.3.4-KoboClaraBW.zip.sha256
 # From the extracted directory
 sha256sum -c SHA256SUMS
 ```
@@ -116,13 +116,9 @@ The existing fast partial-update modes are preserved for moves, taps and small U
 
 This policy replaces the 0.3.2 black-white clearing cycle after the owner reported that it worsened ghosting. There is no new wait or slower waveform forced on ordinary moves and taps. E-Ink appearance requires a physical test and cannot be established from offscreen screenshots. See [FBInk waveform documentation](https://github.com/NiLuJe/FBInk/blob/master/fbink.h).
 
-## Optional white-page comparison
+## Temporary display diagnostics
 
-The optional `extras/KoboChess-White-Page.epub` contains a single blank white page. Copy it to the reader's root and copy `extras/nickelmenu-white-page-test` to `.adds/nm/kobochess-white-page-test`. Safely eject and let Nickel import the book.
-
-Open **KoboChess - White Page** in My Books. From the reader's overflow menu choose **KoboChess (white page test)**. Nickel paints its normal white reading page first, then the native chess application takes over. The normal main-menu launch remains available.
-
-This is a diagnostic comparison for ghosting, not a requirement for installation or play. It does not change move-update waveforms. The EPUB ZIP structure and XML are checked locally; actual import, page appearance and its effect on ghosting need a physical reader test. To remove the optional menu entry, delete only `.adds/nm/kobochess-white-page-test`.
+The blank-book comparison did not improve the reported ghosting and has been removed. The next diagnostic step reads the visible framebuffer without writing pixels or changing update modes. Create `.adds/kobochess/diagnostics.enable` to arm a one-shot capture. Start the game, leave it visible for at least 10 seconds, then Exit and reconnect USB. The helper writes `diagnostic-frame.ppm` and `diagnostic-frame.json`, then removes the marker after success. It reads `/dev/fb0` with read-only open and mmap, handles channel layout, row stride and pan offsets, and never writes pixels or changes display modes. The helper runs once in a separate process after eight seconds. Normal move-update waveforms are unchanged. Captures stay on the reader and are not uploaded automatically.
 
 ## Build and test
 
