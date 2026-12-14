@@ -48,3 +48,11 @@ ARM run 49308745562: build, dependency closure, QEMU and FAT32 checks passed.
 MTK partial/small updates now use GC16. White squares are RGB 255/255/255.
 Removed all in-game supervisor framebuffer writes and the black-white cycle.
 Physical ghosting and refresh appearance remain unverified for this candidate.
+
+0.3.3 final candidate, commit c969eef8feeec622512b38976cc102290a059b90.
+The earlier GC16-for-all-updates experiment was rejected before installation.
+Ordinary move/tap waveforms remain unchanged at the owner's request.
+Desktop run 49309938083: 11/11 CTest, launcher and recovery tests passed.
+ARM run 49309946133: build, dependency closure, QEMU and FAT32 checks passed.
+Manual full repaint uses Qt's existing fullscreen refresh path only.
+Physical ghosting verification remains pending.

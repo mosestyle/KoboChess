@@ -142,7 +142,7 @@ The desktop workflow also captures screenshots from the actual application.
 
 ### Current verification
 
-[The 0.3.3 desktop run](https://github.com/mosestyle/KoboChess/actions/runs/49308735649) passed all 11 CTest cases, launcher tests and independent recovery tests. The [ARM build](https://github.com/mosestyle/KoboChess/actions/runs/49308745562) passed source compilation, firmware dependency verification, QEMU GUI/Stockfish/touch tests and FAT32 packaging checks. The upstream fast waveform policy is retained; the separate supervisor clearing cycle is removed. Physical display quality still requires verification on the reader.
+[The 0.3.3 desktop run](https://github.com/mosestyle/KoboChess/actions/runs/49309938083) passed all 11 CTest cases, launcher tests and independent recovery tests. The [ARM build](https://github.com/mosestyle/KoboChess/actions/runs/49309946133) passed source compilation, firmware dependency verification, QEMU GUI/Stockfish/touch tests and FAT32 packaging checks. The upstream fast waveform policy is retained; the separate supervisor clearing cycle is removed. Physical display quality still requires verification on the reader.
 
 ### Verification history
 
