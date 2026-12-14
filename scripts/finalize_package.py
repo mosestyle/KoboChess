@@ -26,6 +26,13 @@ with zipfile.ZipFile(source) as archive:
     assert all(hashlib.sha256(data).hexdigest() == manifest[name] for name, data in contents.items())
 runtime = {n: data for n, data in contents.items() if n.startswith('.adds/')}
 contents['README.md'] = (repo/'README.md').read_bytes()
+contents['LICENSE'] = (repo/'LICENSE').read_bytes()
+contents['licenses/KoboChess-GPL3.txt'] = contents['LICENSE']
+contents['licenses/KoboChess-NOTICE.txt'] = (
+    'KoboChess, Copyright (C) 2026 mosestyle. GPL-3.0-or-later.\n'
+    'This license applies to the KoboChess project code included in both source archives.\n'
+    'Earlier license-pending statements in archived project documentation are superseded.\n'
+    'Bundled third-party components retain their own license terms and notices.\n').encode()
 for path in (repo/'docs/screenshots').glob('*.png'):
     contents[path.relative_to(repo).as_posix()] = path.read_bytes()
 files = subprocess.check_output(['git', '-C', str(repo), 'ls-files', '-z']).decode().split('\0')
@@ -46,7 +53,9 @@ contents['BUILD.json'] = json.dumps({
     'desktop_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49290425440',
     'sources': 'sources.tar.gz contains the sources used for the ARM build and bundled dependencies. '
                'project-update.tar.gz adds current project documentation and screenshots.',
-    'hardware_regression': 'Pending. The owner confirmed startup of 0.3.0 with the input correction.'
+    'hardware_regression': 'Owner reports correct operation of 0.3.1 on Clara BW with firmware '
+                           '4.46.23852. Broader device and endurance testing remains ongoing.',
+    'license': 'GPL-3.0-or-later for KoboChess. Dependencies retain their own terms.'
 }, indent=2).encode() + b'\n'
 contents['SHA256SUMS'] = ''.join(hashlib.sha256(data).hexdigest() + '  ' + name + '\n'
                                 for name, data in sorted(contents.items())).encode()

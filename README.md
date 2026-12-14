@@ -6,9 +6,9 @@
 
 Play against Stockfish or another person on a large chessboard with compact controls, automatic saving and English or Swedish text.
 
-[Releases](https://github.com/mosestyle/KoboChess/releases) | [Report a problem](https://github.com/mosestyle/KoboChess/issues) | [Build workflow](.github/workflows/arm.yml)
+[Download v0.3.1](https://github.com/mosestyle/KoboChess/releases/tag/v0.3.1) | [Report a problem](https://github.com/mosestyle/KoboChess/issues) | [Build workflow](.github/workflows/arm.yml)
 
-> Version 0.3.1 is an experimental update. The previous build starts on a physical Clara BW with firmware 4.46.23852. This update addresses sleep and display conflicts reported during play. The release remains a draft pending the owner's license decision and hardware verification.
+> **Version 0.3.1 is available.** The owner reports correct operation on a physical Kobo Clara BW with firmware 4.46.23852 after the sleep, input and display corrections. Other models and firmware versions remain unverified.
 
 ## Screenshots
 
@@ -57,7 +57,7 @@ KOReader is optional and is not required by the application.
 ## Install
 
 1. Back up your reader and any existing `.adds/kobochess/game.json`. Check that NickelMenu works.
-2. Download the complete installation ZIP and its SHA-256 file from the release when it becomes available.
+2. Download the complete installation ZIP and its SHA-256 file from the [latest release](https://github.com/mosestyle/KoboChess/releases/latest).
 3. Extract the ZIP on your computer. Enable hidden-file visibility to see `.adds`.
 4. Connect the reader by USB. Copy only `.adds/kobochess/` and `.adds/nm/kobochess` to the corresponding locations at the reader's root. Keep existing menu files.
 5. Safely eject and disconnect USB. Open **KoboChess** from NickelMenu. Fully restart the reader if an updated launcher appears to be ignored.
@@ -86,7 +86,7 @@ Use **Exit / Avsluta** at the upper right before putting the reader to sleep, cl
 
 The 0.3.1 supervisor pauses Nickel and its watchdog during play. This prevents Nickel from displaying its home screen or PIN dialog over the game and from treating intercepted chess taps as inactivity. A separate recovery process restores the saved panel image and resumes Nickel if the supervisor crashes or stops responding. The application also returns to Nickel after five minutes without input. Active play resets that timer.
 
-This behavior requires a physical regression test, including PIN unlock after exit, repeated starts and exits, a game longer than five minutes and recovery after a crash. A normal reader restart remains the recovery path if Nickel does not respond.
+The owner reports that the updated application works on the reference reader. Extended battery, suspend/resume and crash-recovery testing across devices remains ongoing. A normal reader restart remains the recovery path if Nickel does not respond.
 
 Stockfish has bounded thinking times and no pondering. Difficulty settings are not calibrated to Elo ratings. An engine timeout, illegal reply or startup failure activates the internal engine.
 
@@ -134,11 +134,11 @@ The desktop workflow also captures screenshots from the actual application.
 
 The original 0.3.0 build passed the Linux core suite (1/1), desktop and engine tests (11/11), launcher simulation, ARM dependency checks, QEMU tests and FAT32 packaging checks. The owner confirmed startup on a physical Clara BW after the button-grab correction.
 
-Version 0.3.1 replaces that instruction-level hotfix with a source build. Its tests include independent recovery after supervisor termination, forced termination and suspension, plus a check that **Refresh** preserves the position and move history. See the workflow runs and release notes for the results of the current commit. Physical regression testing remains pending.
+Version 0.3.1 replaces that instruction-level hotfix with a source build. Its tests include independent recovery after supervisor termination, forced termination and suspension, plus a check that **Refresh** preserves the position and move history. See the workflow runs and release notes for the results of the current commit. The owner has confirmed correct operation of 0.3.1 on the reference reader. Broader hardware testing remains ongoing.
 
 ## Dependencies and licensing
 
-KoboChess's own license is awaiting the project owner's decision. No additional permission to redistribute that code is granted here. The release remains a draft until that decision is made.
+KoboChess is licensed under [GNU GPL version 3 or later](LICENSE). Copyright (C) 2026 mosestyle. Bundled dependencies retain their respective license terms.
 
 The installation archive includes notices and corresponding source for bundled dependencies.
 

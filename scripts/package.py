@@ -107,6 +107,7 @@ def smoke(base, emulator, work):
 
 def notices(stage):
     licenses = stage / "licenses"
+    copy(ROOT / "LICENSE", licenses / "KoboChess-GPL3.txt")
     for source, name in [
         ("stockfish/Copying.txt", "Stockfish-GPL3.txt"), ("stockfish/AUTHORS", "Stockfish-AUTHORS.txt"),
         ("qpa/LICENSE", "Kobo-QPA-GPL3.txt"), ("qpa/FBInk/LICENSE", "FBInk-GPL3.txt"),
@@ -144,7 +145,7 @@ def sources(stage, work):
     copy(BUILD/"setup/qt5/patches/qt5.15.patch", tree/"setup/qt5/patches/qt5.15.patch")
     for name in ("src", "tests", "scripts", "install/.adds/kobochess/launch.sh", "install/.adds/nm/kobochess",
                  ".github/workflows", "README.md", "STARTPROMPT.md",
-                 "CMakeLists.txt", "KoboChess.pro", ".gitattributes", ".gitignore"):
+                 "CMakeLists.txt", "KoboChess.pro", "LICENSE", ".gitattributes", ".gitignore"):
         p = ROOT / name
         for entry in (p.rglob("*") if p.is_dir() else [p]):
             if entry.is_file() and "__pycache__" not in entry.parts and entry.name not in ("game.json", "launch.log"):
@@ -232,6 +233,7 @@ def main():
             check(b"\r" not in (stage/name).read_bytes(), "CRLF in launcher/menu")
         (base/"qt.conf").write_text("[Paths]\nPrefix=qt\nPlugins=plugins\nLibraries=lib\n")
         copy(ROOT/"README.md", stage/"README.md")
+        copy(ROOT/"LICENSE", stage/"LICENSE")
         verify_elf(binaries, library, work/"emulator")
         smoke(base, work/"emulator", work)
         verify_fat(stage)

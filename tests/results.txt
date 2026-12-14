@@ -28,3 +28,6 @@ QEMU core/GUI/plugin/Snow/Stockfish, FAT32 preserve-save round trip all passed.
 Board 1056x1056 at 1072x1448. Clock, Refresh and Exit in header.
 Physical 0.3.0 startup confirmed by owner. Sleep/PIN conflict reported on 0.3.0.
 Physical regression of 0.3.1 remains pending after installation.
+
+2026-12-14: owner reports that 0.3.1 works on the physical reference Clara BW.
+Broader device, firmware, endurance and battery testing remains ongoing.
