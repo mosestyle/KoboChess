@@ -8,7 +8,7 @@ Play against Stockfish or another person on a large chessboard with compact cont
 
 [Release candidates](https://github.com/mosestyle/KoboChess/releases) | [Report a problem](https://github.com/mosestyle/KoboChess/issues) | [Build workflow](.github/workflows/arm.yml)
 
-> **Display diagnostics are in progress.** The owner reports that ghosting persists in 0.3.3 and that the blank-book comparison did not help. The physical framebuffer capture is clean and fully opaque. Version 0.3.4 now explicitly requests a full-panel GC16 refresh at startup and after manual Refresh. The fast display plugin is unchanged. Physical verification is pending.
+> **0.3.5 is withdrawn. Do not install the monochrome experiment.** Physical testing showed much worse afterimages and responsiveness. Its framebuffer capture also contains corrupted regions. The owner has been restored to the verified pre-experiment 0.3.4 binaries, with the save preserved. The original background-afterimage problem remains unresolved. Automated tests did not detect the physical display regression. Releases remain drafts.
 
 ## Screenshots
 
