@@ -11,7 +11,7 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 source, output = map(Path, sys.argv[1:3])
 repo = root / 'build/publish'
-build_commit = 'fdd9c40'
+build_commit = '263fba6'
 # Documentation may advance after a build. Executable source must match it.
 subprocess.run(['git', '-C', str(repo), 'diff', '--exit-code', build_commit, 'HEAD', '--',
                 'src', 'install', 'tests/launcher.py', 'tests/supervisor.py',
@@ -52,12 +52,12 @@ contents['BUILD.json'] = json.dumps({
     'version': '0.3.4',
     'binary_commit': subprocess.check_output(['git', '-C', str(repo), 'rev-parse', build_commit]).decode().strip(),
     'documentation_commit': subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD']).decode().strip(),
-    'arm_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49318974020',
-    'desktop_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49318974493',
+    'arm_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49324351043',
+    'desktop_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49324348418',
     'sources': 'sources.tar.gz contains the sources used for the ARM build and bundled dependencies. '
                'project-update.tar.gz adds current project documentation and screenshots.',
-    'hardware_regression': 'Ghosting persists on 0.3.3. This build adds an opt-in read-only capture '
-                           'for diagnosis. It is not a confirmed display fix.',
+    'hardware_regression': 'The captured framebuffer is clean and opaque. Startup and manual Refresh now '
+                           'explicitly request full-panel GC16. Physical validation is pending.',
     'license': 'GPL-3.0-or-later for KoboChess. Dependencies retain their own terms.'
 }, indent=2).encode() + b'\n'
 contents['SHA256SUMS'] = ''.join(hashlib.sha256(data).hexdigest() + '  ' + name + '\n'

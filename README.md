@@ -146,7 +146,7 @@ The desktop workflow also captures screenshots from the actual application.
 
 ### Current verification
 
-[The 0.3.4 desktop run](https://github.com/mosestyle/KoboChess/actions/runs/49318974493) passed all 11 CTest cases, launcher/recovery tests and the framebuffer capture tests. The [ARM workflow](https://github.com/mosestyle/KoboChess/actions/runs/49318974020) passed compilation, dependency checks, QEMU GUI/Stockfish/touch tests, a self-test of the actual ARM capture binary and FAT32 packaging checks. The capture tests cover channel order, padded rows, pan offsets, raw bytes and invalid bounds. These results validate the diagnostic tool; they do not establish that physical ghosting has been fixed.
+[The current ARM workflow](https://github.com/mosestyle/KoboChess/actions/runs/49324351043) passed all 11 CTest cases, launcher/recovery tests, framebuffer capture tests, ARM compilation, dependency checks, QEMU GUI/Stockfish/touch tests and FAT32 packaging checks. The framebuffer captured on the owner's Clara BW is clean, with all visible alpha values equal to 255. This local diagnostic is not uploaded. The explicit startup/manual full-panel refresh still requires physical confirmation; automated tests cannot establish the panel's ghosting behavior.
 
 ### Verification history
 
