@@ -14,7 +14,7 @@ BUILD = ROOT / "build/arm"
 TC = "arm-kobo-linux-gnueabihf"
 TOOLS = BUILD / "x-tools" / TC
 SYS = TOOLS / TC / "sysroot/lib"
-NAME = "KoboChess-v0.3.2-KoboClaraBW.zip"
+NAME = "KoboChess-v0.3.3-KoboClaraBW.zip"
 FIRMWARE = {"libc.so.6", "libm.so.6", "libdl.so.2", "libpthread.so.0",
             "librt.so.1", "ld-linux-armhf.so.3", "libresolv.so.2"}
 
@@ -121,7 +121,7 @@ def notices(stage):
                             or p.name.lower() in ("ftl.txt", "notice", "notice.txt", "authors")):
             copy(p, licenses / p.relative_to(BUILD))
     (licenses / "NOTICE.txt").write_text(
-        "KoboChess 0.3.2 experimental local build. See README.md before redistribution.\n"
+        "KoboChess 0.3.3 experimental local build. See README.md before redistribution.\n"
         "Stockfish 11 (authors listed separately), GPLv3+, standalone UCI process.\n"
         "Rain92 Kobo QPA and NiLuJe FBInk, GPLv3. libi2c under LGPL.\n"
         "QtBase 5.15.19 KDE, dynamically linked, LGPLv3. Third-party notices and sources included.\n"

@@ -8,7 +8,7 @@ Play against Stockfish or another person on a large chessboard with compact cont
 
 [Release candidates](https://github.com/mosestyle/KoboChess/releases) | [Report a problem](https://github.com/mosestyle/KoboChess/issues) | [Build workflow](.github/workflows/arm.yml)
 
-> **Version 0.3.2 is being tested.** Version 0.3.1 was returned to draft after the owner reported unwanted sleep and persistent display ghosting. The new candidate removes the inactivity exit and adds a synchronized panel-clearing cycle. Other models and firmware versions remain unverified.
+> **Version 0.3.3 is being tested.** This candidate removes the separate black-white clearing cycle introduced in 0.3.2, uses GC16 grayscale updates for the Clara BW and paints the light squares pure white. The owner reported worse ghosting with 0.3.2. Physical display verification remains pending.
 
 ## Screenshots
 
@@ -39,7 +39,7 @@ Actual application captures from the offscreen Qt test environment at 1072 x 144
 - A large board with two compact control rows.
 - Bundled ARM application, Qt runtime, fonts and engine for offline play.
 
-**Refresh** runs a completed black-to-white panel clearing cycle before repainting the position. It preserves the game, selection and move history. The operation intentionally flashes the E-Ink panel.
+**Refresh** repaints the complete current position through the Kobo Qt platform plugin. A full-screen repaint uses one GC16 flashing update. The separate black-white clearing cycle has been removed. The game, selection and move history are preserved.
 
 ## Compatibility
 
@@ -69,13 +69,13 @@ The reader normally displays **Connected and charging** while USB storage is exp
 Check the downloaded archive against its supplied checksum.
 
 ```powershell
-Get-FileHash .\KoboChess-v0.3.2-KoboClaraBW.zip -Algorithm SHA256
+Get-FileHash .\KoboChess-v0.3.3-KoboClaraBW.zip -Algorithm SHA256
 ```
 
 On Linux, use the supplied checksum file. After extraction, the contents can also be verified.
 
 ```sh
-sha256sum -c KoboChess-v0.3.2-KoboClaraBW.zip.sha256
+sha256sum -c KoboChess-v0.3.3-KoboClaraBW.zip.sha256
 # From the extracted directory
 sha256sum -c SHA256SUMS
 ```
@@ -109,6 +109,12 @@ Fivefold repetition and 75 moves produce automatic draws. Threefold repetition a
 **If startup fails**, reconnect USB and read `.adds/kobochess/launch.log`. Include the log, exact reader model and full firmware version when reporting a problem.
 
 **If the application hangs**, allow about 45 seconds for independent recovery. Keep a working restart method for initial testing. If both supervisor and recovery process are forcibly terminated together, a reader restart may be needed.
+
+## Display policy
+
+On the Clara BW's MediaTek platform, all update sizes use GC16 grayscale mode. The upstream fast DU and text-oriented REAGL modes are avoided for the shaded chessboard. Light squares are RGB 255/255/255. Qt owns all in-game drawing and refresh requests. The supervisor only restores the saved Nickel image after the application has exited.
+
+This policy replaces the 0.3.2 black-white clearing cycle after the owner reported that it worsened ghosting. GC16 may update more slowly than the earlier fast modes. E-Ink appearance requires a physical test and cannot be established from offscreen screenshots. See [FBInk waveform documentation](https://github.com/NiLuJe/FBInk/blob/master/fbink.h).
 
 ## Build and test
 

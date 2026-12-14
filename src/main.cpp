@@ -211,7 +211,7 @@ class Board : public QWidget {
                     continue;
                 const Cell &view = cells[row * 8 + col];
                 bool dark = ((i >> 4) + (i & 7)) % 2;
-                p.fillRect(cell, dark ? QColor(157, 157, 157) : QColor(246, 246, 246));
+                p.fillRect(cell, dark ? QColor(157, 157, 157) : QColor(255, 255, 255));
                 if (view.last) {
                     p.setPen(
                         QPen(dark ? Qt::white : QColor(100, 100, 100), std::max(2, c / 30), Qt::DashLine));
@@ -601,7 +601,6 @@ class Window : public QWidget {
         connect(refreshBtn, &QPushButton::clicked, this, [this] { fullRefresh(); });
         connect(previousBtn, &QPushButton::clicked, this, [this] { browse(-1); });
         connect(nextBtn, &QPushButton::clicked, this, [this] { browse(1); });
-        QTimer::singleShot(350, this, [this] { finishRefresh(); });
         if (QGuiApplication::platformName() == "kobo") {
             QSettings conf("/mnt/onboard/.kobo/Kobo/Kobo eReader.conf", QSettings::IniFormat);
             brightness = qBound(0, conf.value("PowerOptions/FrontLightLevel", 50).toInt(), 100);
@@ -676,7 +675,6 @@ class Window : public QWidget {
         repaint();
         for (auto child : findChildren<QWidget *>()) child->update();
         QTimer::singleShot(120, this, [this] {
-            panelCommand('R');
             refreshing = false;
             refreshBtn->setEnabled(true);
         });
@@ -697,8 +695,7 @@ class Window : public QWidget {
         if (refreshing) return;
         refreshing = true;
         refreshBtn->setEnabled(false);
-        if (QGuiApplication::platformName() == "kobo") panelCommand('F');
-        else finishRefresh();
+        finishRefresh();
     }
     bool setBrightness(int value) {
         value = qBound(0, value, 100);

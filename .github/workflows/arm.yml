@@ -25,7 +25,7 @@ jobs:
         run: bash scripts/arm.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: KoboChess-v0.3.2-ClaraBW-experimental
-          path: build/dist/KoboChess-v0.3.2-KoboClaraBW.zip*
+          name: KoboChess-v0.3.3-ClaraBW-experimental
+          path: build/dist/KoboChess-v0.3.3-KoboClaraBW.zip*
           if-no-files-found: error
           compression-level: 0

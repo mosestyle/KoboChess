@@ -1,4 +1,4 @@
-// Linux supervisor with independent Nickel recovery and panel clearing.
+// Linux supervisor with independent Nickel recovery. Qt owns in-game panel updates.
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
@@ -109,29 +109,11 @@ static int restore(void) {
     return rc;
 }
 static int panel_refresh(void) { return fbink_refresh(fb, 0, 0, 0, 0, &config); }
-static int white_screen(void) {
-    size_t mapped = 0;
-    unsigned char *pixels = fbink_get_fb_pointer(fb, &mapped);
-    if (!pixels || mapped < bytes) return -1;
-    // Complete a black-to-white transition before Qt redraws the board.
-    // Waiting prevents the MTK update queue from coalescing both images.
-    for (size_t i = 0; i + 4 <= bytes; i += 4) {
-        pixels[i] = pixels[i + 1] = pixels[i + 2] = 0;
-        pixels[i + 3] = 255;
-    }
-    if (panel_refresh() < 0) return -1;
-    if (state.unreliable_wait_for || fbink_wait_for_complete(fb, LAST_MARKER) < 0) usleep(700000);
-    memset(pixels, 255, bytes);
-    if (panel_refresh() < 0) return -1;
-    if (state.unreliable_wait_for || fbink_wait_for_complete(fb, LAST_MARKER) < 0) usleep(700000);
-    return 0;
-}
 #define TIMEOUT_MS 30000
 #define RESCUE_TIMEOUT_MS 45000
 #else
 static int capture(void) { return 0; }
 static int panel_refresh(void) { puts("refreshed"); return 0; }
-static int white_screen(void) { return 0; }
 static int restore(void) {
     puts("restored");
     return 0;
@@ -144,6 +126,7 @@ static volatile sig_atomic_t stopping;
 static void stop(int sig) { stopping = sig; }
 
 int main(void) {
+    fputs("KoboChess 0.3.3: Qt owns display updates; no black-white clearing cycle\n", stderr);
     signal(SIGPIPE, SIG_IGN);
     if (find_owner(0, "KOBOCHESS_NICKEL_PID", "nickel") < 0 ||
         find_owner(1, "KOBOCHESS_SICKEL_PID", "sickel") < 0) return 2;
@@ -201,7 +184,7 @@ int main(void) {
     }
     close(rescue[0]);
     // Stop sickel before Nickel so it cannot treat the paused UI as a hang.
-    if (owner_signal(1, SIGSTOP) < 0 || owner_signal(0, SIGSTOP) < 0 || white_screen() < 0) {
+    if (owner_signal(1, SIGSTOP) < 0 || owner_signal(0, SIGSTOP) < 0) {
         resume_owners();
         write(rescue[1], "D", 1);
         close(rescue[1]);
@@ -244,7 +227,7 @@ int main(void) {
             break;
         for (ssize_t i = 0; i < received; ++i) {
             if (buf[i] == 'F') {
-                if (white_screen() < 0 || write(display[1], "C", 1) != 1) stopping = 1;
+                if (write(display[1], "C", 1) != 1) stopping = 1;
             } else if (buf[i] == 'R') panel_refresh();
         }
         if (write(rescue[1], ".", 1) != 1) { stopping = 1; break; }
