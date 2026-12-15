@@ -57,7 +57,7 @@ contents['BUILD.json'] = json.dumps({
     'sources': 'sources.tar.gz contains the sources used for the ARM build and bundled dependencies. '
                'project-update.tar.gz adds current project documentation and screenshots.',
     'hardware_regression': 'Original grayscale output retained. Automatic flashing disabled; manual Refresh '
-                           'still flashes. Physical appearance and latency need verification. Ghosting is not fixed.',
+                           'still flashes. Owner confirmed 0.3.6 works well on Clara BW. Earlier ghosting is not confirmed resolved.',
     'license': 'GPL-3.0-or-later for KoboChess. Dependencies retain their own terms.'
 }, indent=2).encode() + b'\n'
 contents['SHA256SUMS'] = ''.join(hashlib.sha256(data).hexdigest() + '  ' + name + '\n'

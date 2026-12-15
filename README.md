@@ -8,7 +8,7 @@ Play against Stockfish or another person on a large chessboard with compact cont
 
 [Release candidates](https://github.com/mosestyle/KoboChess/releases) | [Report a problem](https://github.com/mosestyle/KoboChess/issues) | [Build workflow](.github/workflows/arm.yml)
 
-> **0.3.5 is withdrawn. Do not install the monochrome experiment.** Physical testing showed much worse afterimages and responsiveness. Its framebuffer capture also contains corrupted regions. The owner has been restored to the verified pre-experiment 0.3.4 binaries, with the save preserved. The original background-afterimage problem remains unresolved. Automated tests did not detect the physical display regression. Releases remain drafts.
+> **Version 0.3.6** has been confirmed working well by the owner on Kobo Clara BW with firmware 4.46.23852. It reduces automatic flashing during play and remembers Random as the chosen color option. Earlier background afterimages are not confirmed resolved. Version 0.3.5 was withdrawn and must not be installed.
 
 ## Screenshots
 
@@ -146,7 +146,7 @@ The desktop workflow also captures screenshots from the actual application.
 
 ### Current verification
 
-[The 0.3.6 ARM workflow](https://github.com/mosestyle/KoboChess/actions/runs/49521519195) passed all 11 CTest cases, launcher/recovery tests, ARM compilation, ELF/dependency checks, QEMU GUI/Stockfish/touch tests and FAT32 packaging checks. The GUI test verifies that Random persists independently of both possible assigned colors and survives reopening the New game dialog and loading the save. Cancelling a changed selection leaves the saved preference intact. The original grayscale framebuffer format and waveform choices are preserved; only automatic flashing is disabled. Physical blink frequency and the unresolved afterimage issue require device verification. No test establishes that ghosting is fixed.
+[The 0.3.6 ARM workflow](https://github.com/mosestyle/KoboChess/actions/runs/49521519195) passed all 11 CTest cases, launcher/recovery tests, ARM compilation, ELF/dependency checks, QEMU GUI/Stockfish/touch tests and FAT32 packaging checks. The GUI test verifies that Random persists independently of both possible assigned colors and survives reopening the New game dialog and loading the save. Cancelling a changed selection leaves the saved preference intact. The original grayscale framebuffer format and waveform choices are preserved; only automatic flashing is disabled. The owner confirmed that 0.3.6 works well on the physical Clara BW after installation. The earlier background-afterimage issue has not been confirmed resolved. No test establishes that ghosting is fixed.
 
 
 ### Verification history
