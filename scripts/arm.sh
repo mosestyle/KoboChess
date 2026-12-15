@@ -54,6 +54,8 @@ file fw/usr/local/Kobo/nickel
 qemu-arm -L sys fw/bin/busybox --list | grep -Ex 'flock|pidof|cut' | sort | diff - <(printf 'cut\nflock\npidof\n')
 git -C qpa apply --reverse --check "$project/scripts/inputs.patch" 2>/dev/null ||
     git -C qpa apply "$project/scripts/inputs.patch"
+git -C qpa apply --reverse --check "$project/scripts/quiet-display.patch" 2>/dev/null ||
+    git -C qpa apply "$project/scripts/quiet-display.patch"
 python3 "$project/tests/launcher.py"
 python3 "$project/tests/supervisor.py"
 python3 "$project/tests/display-dump.py"

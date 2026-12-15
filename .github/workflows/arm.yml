@@ -25,12 +25,17 @@ jobs:
         run: bash scripts/arm.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: KoboChess-v0.3.4-ClaraBW-experimental
-          path: build/dist/KoboChess-v0.3.4-KoboClaraBW.zip*
+          name: KoboChess-v0.3.6-ClaraBW-experimental
+          path: build/dist/KoboChess-v0.3.6-KoboClaraBW.zip*
           if-no-files-found: error
           compression-level: 0
       - uses: actions/upload-artifact@v4
         with:
           name: read-only-display-diagnostic
           path: build/dist/display-dump
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-runtime-0.3.6
+          path: build/dist/verified-runtime/
           if-no-files-found: error

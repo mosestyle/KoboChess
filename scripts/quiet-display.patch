@@ -1,0 +1,14 @@
+--- a/src/kobofbscreen.cpp
++++ b/src/kobofbscreen.cpp
+@@ -399,7 +399,10 @@
+     else
+         fbink_cfg.wfm_mode = this->waveFormPartial;
+ 
+-    fbink_cfg.is_flashing = isFullRefresh;
++    // Normal Qt damage can span the whole screen when disjoint widgets change.
++    // Keep the existing pixel format and waveform selection, but reserve a
++    // flashing refresh for the app's explicit supervisor Refresh command.
++    fbink_cfg.is_flashing = isFullRefresh && fbink_state.device_id != DEVICE_KOBO_CLARA_BW;
+     // Ordered is the only mode supported by the EPDC v2 hardware dithering
+     fbink_cfg.dithering_mode = useHardwareDithering ? HWD_ORDERED : HWD_PASSTHROUGH;
+ 

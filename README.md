@@ -29,7 +29,7 @@ Actual application captures from the offscreen Qt test environment at 1072 x 144
 ## Features
 
 - Stockfish 11 through UCI, nine difficulty settings and a local fallback engine.
-- Computer and two-player modes, White, Black or random side selection.
+- Computer and two-player modes, White, Black or random side selection. New game remembers the selected option, including Random, separately from the resolved color.
 - Undo, redo, hints, board rotation and optional legal move highlights.
 - Castling, en passant, four promotion choices, checkmate, stalemate and draw handling.
 - Automatic saving and recovery, English and Swedish interfaces.
@@ -39,7 +39,7 @@ Actual application captures from the offscreen Qt test environment at 1072 x 144
 - A large board with two compact control rows.
 - Bundled ARM application, Qt runtime, fonts and engine for offline play.
 
-**Refresh** repaints the complete current position through the Kobo Qt platform plugin. After Qt flushes its repaint, the supervisor explicitly requests a full-panel GC16 flashing update without changing pixels. The separate black-white clearing cycle has been removed. The game, selection and move history are preserved.
+**Refresh** repaints the complete current position through the Kobo Qt platform plugin. After Qt flushes its repaint, the supervisor explicitly requests a full-panel GC16 flashing update without changing pixels. The separate black-white clearing cycle has been removed. The game, selection and move history are preserved. In 0.3.6 ordinary Qt redraws no longer request flashing updates, and there is no delayed startup Refresh. The grayscale format and waveform choices are unchanged. Physical behavior requires confirmation.
 
 ## Compatibility
 
@@ -69,13 +69,13 @@ The reader normally displays **Connected and charging** while USB storage is exp
 Check the downloaded archive against its supplied checksum.
 
 ```powershell
-Get-FileHash .\KoboChess-v0.3.4-KoboClaraBW.zip -Algorithm SHA256
+Get-FileHash .\KoboChess-v0.3.6-KoboClaraBW.zip -Algorithm SHA256
 ```
 
 On Linux, use the supplied checksum file. After extraction, the contents can also be verified.
 
 ```sh
-sha256sum -c KoboChess-v0.3.4-KoboClaraBW.zip.sha256
+sha256sum -c KoboChess-v0.3.6-KoboClaraBW.zip.sha256
 # From the extracted directory
 sha256sum -c SHA256SUMS
 ```

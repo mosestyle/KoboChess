@@ -266,7 +266,7 @@ class Window : public QWidget {
     std::future<EngineResult> future;
     int engineState = 0;
     bool busy = false, thinkingHint = false, vsAI = true, claimed = false;
-    int human = 1, level = 4;
+    int human = 1, colourChoice = 0, level = 4;
     QString path, engine;
     bool sv = false, saveFailed = false, invalidSave = false;
     std::atomic_bool cancelled{false};
@@ -316,6 +316,7 @@ class Window : public QWidget {
         j["version"] = 1;
         j["ai"] = vsAI;
         j["human"] = human;
+        j["colourChoice"] = colourChoice;
         j["level"] = level;
         j["flip"] = board->flipped;
         j["legal"] = board->showLegal;
@@ -347,6 +348,7 @@ class Window : public QWidget {
         game = std::move(g);
         vsAI = j["ai"].toBool(true);
         human = j["human"].toInt(1) == -1 ? -1 : 1;
+        colourChoice = qBound(0, j["colourChoice"].toInt(human == 1 ? 0 : 1), 2);
         level = qBound(1, j["level"].toInt(4), 9);
         board->flipped = j["flip"].toBool();
         board->showLegal = j["legal"].toBool(true);
@@ -471,7 +473,8 @@ class Window : public QWidget {
         mode.addItems({tr2("Computer", "Dator"), tr2("Two players", "Två spelare")});
         mode.setCurrentIndex(vsAI ? 0 : 1);
         colour.addItems({tr2("White", "Vit"), tr2("Black", "Svart"), tr2("Random", "Slumpmässig")});
-        colour.setCurrentIndex(human == 1 ? 0 : 1);
+        colour.setObjectName("newGameColour");
+        colour.setCurrentIndex(colourChoice);
         for (int i = 1; i <= 9; ++i)
             difficulty.addItem(QString::number(i));
         difficulty.setCurrentIndex(level - 1);
@@ -487,8 +490,9 @@ class Window : public QWidget {
             return;
         reviewPly = -1;
         vsAI = mode.currentIndex() == 0;
-        human = colour.currentIndex() == 2   ? (QRandomGenerator::global()->bounded(2) ? 1 : -1)
-                : colour.currentIndex() == 0 ? 1
+        colourChoice = colour.currentIndex();
+        human = colourChoice == 2   ? (QRandomGenerator::global()->bounded(2) ? 1 : -1)
+                : colourChoice == 0 ? 1
                                              : -1;
         level = difficulty.currentIndex() + 1;
         engineState = 0;
@@ -544,7 +548,8 @@ class Window : public QWidget {
         clockLabel->setObjectName("clock");
         auto *clockTimer = new QTimer(this);
         connect(clockTimer, &QTimer::timeout, this, [this] {
-            if (!brightnessGesture) clockLabel->setText(QTime::currentTime().toString("HH:mm"));
+            const auto time = QTime::currentTime().toString("HH:mm");
+            if (!brightnessGesture && clockLabel->text() != time) clockLabel->setText(time);
         });
         clockTimer->start(1000);
         refreshBtn = new QPushButton;
@@ -748,6 +753,28 @@ class Window : public QWidget {
             board->grab().toImage().pixelColor(r.right() - 13, r.bottom() - 20).lightness() < 200 ||
             exitBtn->height() < 80 || !rect().contains(settingsBtn->geometry()))
             return failedCheck(__LINE__);
+        for (int resolved : {1, -1}) {
+            human = resolved;
+            colourChoice = 2;
+            save();
+            Window restored(path);
+            restored.stopEngine();
+            if (restored.colourChoice != 2 || restored.human != resolved)
+                return failedCheck(__LINE__);
+            bool sawRandom = false;
+            QTimer::singleShot(0, [&restored, &sawRandom] {
+                auto dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                if (!dialog) return;
+                auto colour = dialog->findChild<QComboBox *>("newGameColour");
+                sawRandom = colour && colour->currentIndex() == 2;
+                if (colour) colour->setCurrentIndex(0);
+                dialog->reject();
+            });
+            restored.newGame();
+            if (!sawRandom || restored.colourChoice != 2) return failedCheck(__LINE__);
+        }
+        human = 1;
+        colourChoice = 0;
         vsAI = false;
         game = Game{};
         claimed = false;
@@ -1080,7 +1107,5 @@ int main(int argc, char **argv) {
         w.show();
     } else
         w.showFullScreen();
-    if (app.platformName() == "kobo")
-        QTimer::singleShot(250, &w, [&w] { w.fullRefresh(); });
     return app.exec();
 }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(KoboChess VERSION 0.3.4 LANGUAGES CXX)
+project(KoboChess VERSION 0.3.6 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(CORE_ONLY "Only build chess core tests" OFF)
