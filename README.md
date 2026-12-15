@@ -146,7 +146,8 @@ The desktop workflow also captures screenshots from the actual application.
 
 ### Current verification
 
-[The current ARM workflow](https://github.com/mosestyle/KoboChess/actions/runs/49324351043) passed all 11 CTest cases, launcher/recovery tests, framebuffer capture tests, ARM compilation, dependency checks, QEMU GUI/Stockfish/touch tests and FAT32 packaging checks. The framebuffer captured on the owner's Clara BW is clean, with all visible alpha values equal to 255. This local diagnostic is not uploaded. The explicit startup/manual full-panel refresh still requires physical confirmation; automated tests cannot establish the panel's ghosting behavior.
+[The 0.3.6 ARM workflow](https://github.com/mosestyle/KoboChess/actions/runs/49521519195) passed all 11 CTest cases, launcher/recovery tests, ARM compilation, ELF/dependency checks, QEMU GUI/Stockfish/touch tests and FAT32 packaging checks. The GUI test verifies that Random persists independently of both possible assigned colors and survives reopening the New game dialog and loading the save. Cancelling a changed selection leaves the saved preference intact. The original grayscale framebuffer format and waveform choices are preserved; only automatic flashing is disabled. Physical blink frequency and the unresolved afterimage issue require device verification. No test establishes that ghosting is fixed.
+
 
 ### Verification history
 

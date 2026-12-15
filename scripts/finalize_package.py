@@ -11,11 +11,11 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 source, output = map(Path, sys.argv[1:3])
 repo = root / 'build/publish'
-build_commit = '263fba6'
+build_commit = 'e72cca3'
 # Documentation may advance after a build. Executable source must match it.
 subprocess.run(['git', '-C', str(repo), 'diff', '--exit-code', build_commit, 'HEAD', '--',
                 'src', 'install', 'tests/launcher.py', 'tests/supervisor.py',
-                'scripts/arm.sh', 'scripts/qt.sh', 'scripts/inputs.patch',
+                'scripts/arm.sh', 'scripts/qt.sh', 'scripts/inputs.patch', 'scripts/quiet-display.patch',
                 'CMakeLists.txt', 'KoboChess.pro'], check=True)
 with zipfile.ZipFile(source) as archive:
     assert archive.testzip() is None
@@ -49,15 +49,15 @@ with tarfile.open(fileobj=buffer, mode='w:gz') as archive:
         archive.addfile(entry, io.BytesIO(data))
 contents['project-update.tar.gz'] = buffer.getvalue()
 contents['BUILD.json'] = json.dumps({
-    'version': '0.3.4',
+    'version': '0.3.6',
     'binary_commit': subprocess.check_output(['git', '-C', str(repo), 'rev-parse', build_commit]).decode().strip(),
     'documentation_commit': subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD']).decode().strip(),
-    'arm_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49324351043',
-    'desktop_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49324348418',
+    'arm_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49521519195',
+    'desktop_workflow': 'https://github.com/mosestyle/KoboChess/actions/runs/49521518113',
     'sources': 'sources.tar.gz contains the sources used for the ARM build and bundled dependencies. '
                'project-update.tar.gz adds current project documentation and screenshots.',
-    'hardware_regression': 'The captured framebuffer is clean and opaque. Startup and manual Refresh now '
-                           'explicitly request full-panel GC16. Physical validation is pending.',
+    'hardware_regression': 'Original grayscale output retained. Automatic flashing disabled; manual Refresh '
+                           'still flashes. Physical appearance and latency need verification. Ghosting is not fixed.',
     'license': 'GPL-3.0-or-later for KoboChess. Dependencies retain their own terms.'
 }, indent=2).encode() + b'\n'
 contents['SHA256SUMS'] = ''.join(hashlib.sha256(data).hexdigest() + '  ' + name + '\n'
